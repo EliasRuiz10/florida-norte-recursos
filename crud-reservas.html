@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Módulo de gestión y registro de reservas de recursos comunitarios en Florida Norte, Guayaquil.">
+    <meta name="keywords" content="reservas comunitarias, Florida Norte, Guayaquil, CRUD JavaScript, gestión barrial">
+    <meta name="author" content="Omar Elias Ruiz Moreira">
+    <title>Gestión de reservas - Recursos Comunitarios Florida Norte</title>
+
+    <!-- Hoja de estilo externa global -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Hoja de estilo interna específica del módulo de reservas -->
+    <style>
+        /* Selector combinador de hermano adyacente */
+        #titulo-crud + p {
+            color: var(--color-texto-suave);
+            border-left: 4px solid var(--color-acento);
+            padding-left: 12px;
+        }
+
+        /* Selector combinador de hijo directo */
+        .resumen-modulo > span {
+            font-weight: bold;
+            color: var(--color-primario);
+        }
+
+        /* Selector de atributo para campos de fecha y número */
+        .campo-form input[type="date"],
+        .campo-form input[type="number"] {
+            border-left: 3px solid var(--color-primario);
+        }
+
+        /* Selector de atributo para botón de envío */
+        button[type="submit"] {
+            letter-spacing: 0.3px;
+        }
+
+        /* Selector combinador de descendientes para el formulario */
+        #form-reservas .nota-campo {
+            font-size: 0.82rem;
+            color: var(--color-texto-suave);
+        }
+
+        /* Pseudoelementos en el título del formulario */
+        #titulo-formulario::before {
+            content: "Formulario: ";
+            color: var(--color-acento);
+        }
+
+        /* Pseudoclases estructurales para celdas de la tabla */
+        .tabla-datos td:first-child {
+            font-weight: bold;
+            color: var(--color-primario-oscuro);
+        }
+
+        .tabla-datos td:last-child {
+            white-space: nowrap;
+        }
+
+        .resumen-modulo {
+            margin-bottom: 14px;
+            font-size: 0.94rem;
+        }
+
+        .fila-vacia {
+            text-align: center;
+            color: var(--color-texto-suave);
+            padding: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado principal y barra de navegación -->
+    <header id="encabezado">
+        <div class="barra-encabezado">
+            <h1>Recursos Comunitarios · Florida Norte</h1>
+            <p class="subtitulo-sitio">Administración de bienes e instalaciones compartidas, Sector 090609, Guayaquil, Ecuador</p>
+
+            <nav class="navegacion-principal" aria-label="Navegación principal">
+                <!-- Enlaces a las páginas estáticas del portal -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Comunidad:</li>
+                    <li><a class="enlace-menu" href="index.html">Inicio</a></li>
+                    <li><a class="enlace-menu" href="catalogo.html">Catálogo</a></li>
+                    <li><a class="enlace-menu" href="historial.html">Historial</a></li>
+                    <li><a class="enlace-menu" href="normativa.html">Normativa</a></li>
+                    <li><a class="enlace-menu" href="galeria.html">Galería</a></li>
+                </ul>
+
+                <!-- Enlaces a los módulos CRUD -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Administración:</li>
+                    <li><a class="enlace-menu activo" href="crud-reservas.html">Reservas</a></li>
+                    <li><a class="enlace-menu" href="crud-recursos.html">Recursos</a></li>
+                    <li><a class="enlace-menu" href="crud-mantenimiento.html">Mantenimiento</a></li>
+                    <li><a class="enlace-menu" href="crud-vecinos.html">Vecinos</a></li>
+                    <li><a class="enlace-menu" href="crud-eventos.html">Eventos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal del módulo CRUD de reservas -->
+    <main class="contenedor">
+        <section class="bloque-seccion">
+            <h2 id="titulo-crud">Gestión de reservas comunitarias</h2>
+            <p>Administra las solicitudes de instalaciones y herramientas compartidas por los vecinos de Florida Norte. Puedes crear nuevas reservas, buscar registros, editar datos o cancelar solicitudes existentes.</p>
+
+            <!-- Barra superior de búsqueda y botón para abrir el formulario -->
+            <div class="barra-acciones-crud">
+                <input type="text" id="buscar-reserva" class="buscador-crud" placeholder="Buscar por código, vecino, recurso, dirección o fecha..." aria-label="Buscar reservas">
+                <button type="button" id="btn-nueva-reserva" class="btn btn-primario">Nueva reserva</button>
+            </div>
+
+            <!-- Mensaje dinámico de confirmación de operaciones -->
+            <div id="mensaje-estado" class="mensaje-estado" role="status"></div>
+
+            <!-- Contenedor del formulario desplegable -->
+            <div id="contenedor-formulario" class="contenedor-formulario">
+                <h3 id="titulo-formulario" style="margin-bottom: 14px;">Nueva reserva comunitaria</h3>
+
+                <!-- Formulario sin validación nativa HTML para validar únicamente con JavaScript -->
+                <form id="form-reservas" novalidate>
+                    <input type="hidden" id="reserva-id">
+
+                    <div class="form-grid">
+                        <!-- Campo 1: Texto (Nombre del vecino) -->
+                        <div class="campo-form">
+                            <label for="vecino">Nombre completo del vecino</label>
+                            <input type="text" id="vecino" name="vecino" placeholder="Ej. Carlos Mendoza López">
+                            <small id="error-vecino" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 2: Texto (Manzana y Villa en Florida Norte) -->
+                        <div class="campo-form">
+                            <label for="ubicacion">Dirección en Florida Norte (manzana y villa)</label>
+                            <input type="text" id="ubicacion" name="ubicacion" placeholder="Ej. Mz. 204 Villa 12">
+                            <small id="error-ubicacion" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 3: Select (Recurso comunitario) -->
+                        <div class="campo-form">
+                            <label for="recurso">Recurso comunitario</label>
+                            <select id="recurso" name="recurso">
+                                <option value="">Seleccione un recurso</option>
+                                <option value="Salón Comunal">Salón comunal</option>
+                                <option value="Cancha Deportiva Múltiple">Cancha deportiva múltiple</option>
+                                <option value="Área de Pérgola">Área de pérgola</option>
+                                <option value="Kit de Jardinería">Kit de jardinería</option>
+                                <option value="Mesas y Sillas Plegables">Mesas y sillas plegables</option>
+                                <option value="Carpa para Eventos">Carpa para eventos</option>
+                                <option value="Equipo de Sonido">Equipo de sonido</option>
+                            </select>
+                            <small id="error-recurso" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 4: Date (Fecha de la reserva) -->
+                        <div class="campo-form">
+                            <label for="fecha">Fecha de uso</label>
+                            <input type="date" id="fecha" name="fecha">
+                            <small id="error-fecha" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 5: Number (Cantidad estimada de personas) -->
+                        <div class="campo-form">
+                            <label for="asistentes">Cantidad de asistentes o beneficiarios</label>
+                            <input type="number" id="asistentes" name="asistentes" placeholder="Entre 1 y 120 personas">
+                            <small id="error-asistentes" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 6: Checkboxes (Jornadas de uso; permite seleccionar una o varias) -->
+                        <div class="campo-form">
+                            <span class="etiqueta-grupo">Jornadas solicitadas (seleccione al menos una)</span>
+                            <div class="grupo-opciones">
+                                <label><input type="checkbox" name="jornada" value="Mañana (08:00-12:00)"> Mañana</label>
+                                <label><input type="checkbox" name="jornada" value="Tarde (13:00-17:00)"> Tarde</label>
+                                <label><input type="checkbox" name="jornada" value="Noche (18:00-21:00)"> Noche</label>
+                            </div>
+                            <small id="error-jornada" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 7: Checkboxes (Servicios o requerimientos adicionales) -->
+                        <div class="campo-form campo-completo">
+                            <span class="etiqueta-grupo">Requerimientos de entrega (seleccione al menos uno)</span>
+                            <div class="grupo-opciones">
+                                <label><input type="checkbox" name="servicios" value="Llaves de acceso"> Llaves de acceso</label>
+                                <label><input type="checkbox" name="servicios" value="Revisión previa"> Revisión previa</label>
+                                <label><input type="checkbox" name="servicios" value="Extensión eléctrica"> Extensión eléctrica</label>
+                                <label><input type="checkbox" name="servicios" value="Acta de entrega"> Acta de entrega</label>
+                            </div>
+                            <small id="error-servicios" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 8: Textarea (Motivo de la reserva) -->
+                        <div class="campo-form campo-completo">
+                            <label for="motivo">Motivo u observaciones de la reserva</label>
+                            <textarea id="motivo" name="motivo" rows="3" placeholder="Describe brevemente la actividad comunitaria o familiar (mínimo 10 caracteres)"></textarea>
+                            <span class="nota-campo">Indica cualquier detalle importante para la entrega del recurso.</span>
+                            <small id="error-motivo" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Botones de acción del formulario -->
+                        <div class="campo-completo botones-formulario">
+                            <button type="submit" id="btn-guardar" class="btn btn-primario">Guardar reserva</button>
+                            <button type="button" id="btn-cancelar" class="btn btn-secundario">Cancelar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Resumen dinámico de cantidad de registros -->
+            <p class="resumen-modulo" style="margin-top: 8px;">Total de reservas mostradas: <span id="contador-reservas">0</span></p>
+
+            <!-- Tabla dinámica de datos tabulados -->
+            <div class="tabla-responsiva">
+                <table class="tabla-datos">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Vecino</th>
+                            <th>Dirección</th>
+                            <th>Recurso</th>
+                            <th>Fecha</th>
+                            <th>Jornada</th>
+                            <th>Asist.</th>
+                            <th>Requerimientos</th>
+                            <th>Motivo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-reservas">
+                        <!-- Filas generadas dinámicamente mediante JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página comunitario -->
+    <footer id="pie">
+        <div class="pie-contenido">
+            <div>
+                <p><strong>Comité Barrial Florida Norte · Sector 090609, Guayaquil</strong></p>
+                <p><strong>Correo:</strong> comite.floridanorte@gmail.com</p>
+                <p><strong>Atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+            </div>
+            <div>
+                <p>Sistema de Gestión de Recursos Comunitarios</p>
+                <p>Guayaquil, Ecuador · 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Inclusión de script externo del CRUD al final del body -->
+    <script src="js/crud-reservas.js"></script>
+</body>
+</html>

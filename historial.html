@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Historial de uso y transparencia en el préstamo de recursos comunitarios del sector Florida Norte, Guayaquil.">
+    <meta name="keywords" content="historial de uso, transparencia vecinal, Florida Norte, Guayaquil, recursos comunitarios">
+    <meta name="author" content="Camilo Abel Galvez Mosquera">
+    <title>Historial de uso - Recursos Comunitarios Florida Norte</title>
+
+    <!-- Hoja de estilo externa global -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Hoja de estilo interna específica de la página de historial -->
+    <style>
+        /* Selector combinador de hermano adyacente */
+        #titulo-historial + p {
+            border-left: 4px solid var(--color-acento);
+            padding-left: 12px;
+            color: var(--color-texto-suave);
+        }
+
+        /* Selector combinador de hermanos generales */
+        #titulo-historial ~ .resumen-historial {
+            font-size: 0.94rem;
+            margin-bottom: 12px;
+        }
+
+        /* Selector combinador de hijo directo */
+        .resumen-historial > span {
+            font-weight: bold;
+            color: var(--color-primario);
+        }
+
+        .tarjeta-metrica {
+            background-color: var(--color-fondo);
+            border: 1px solid var(--color-borde);
+            border-top: 4px solid var(--color-primario);
+            border-radius: var(--radio);
+            padding: 14px;
+            text-align: center;
+        }
+
+        .tarjeta-metrica > span {
+            display: block;
+            font-size: 1.7rem;
+            font-weight: bold;
+            color: var(--color-primario-oscuro);
+            margin: 6px 0;
+        }
+
+        /* Selectores de atributo en filas de historial y controles de filtro */
+        #cuerpo-historial tr[data-estado="observacion"] {
+            border-left: 4px solid var(--color-alerta);
+        }
+
+        .barra-filtros input[type="text"] {
+            min-width: 220px;
+        }
+
+        .barra-filtros select[id^="filtro"] {
+            border-left: 3px solid var(--color-primario);
+        }
+
+        /* Selector combinador de descendientes para el detalle de observaciones */
+        #tabla-historial .texto-observacion {
+            margin-top: 8px;
+            padding: 8px;
+            background-color: var(--color-fondo);
+            border: 1px solid var(--color-borde);
+            border-radius: 5px;
+            font-size: 0.86rem;
+            color: var(--color-texto);
+        }
+
+        /* Botones compactos para la columna de reporte de novedades */
+        .btn-tabla {
+            padding: 5px 10px;
+            font-size: 0.84rem;
+            white-space: nowrap;
+        }
+
+        /* Pseudoclases estructurales en lista de criterios de transparencia */
+        .lista-transparencia {
+            list-style-type: none;
+            padding-left: 0;
+            margin-bottom: 0;
+        }
+
+        .lista-transparencia li {
+            padding: 10px 14px;
+            border-radius: 5px;
+            margin-bottom: 6px;
+        }
+
+        .lista-transparencia li:first-child {
+            border-top: 2px solid var(--color-primario);
+        }
+
+        .lista-transparencia li:last-child {
+            border-bottom: 2px solid var(--color-primario);
+            margin-bottom: 0;
+        }
+
+        .lista-transparencia li:nth-child(odd) {
+            background-color: var(--color-fondo);
+        }
+
+        .lista-transparencia li:nth-child(even) {
+            background-color: var(--color-fondo-suave);
+        }
+
+        /* Selector de pseudoelemento al seleccionar texto */
+        .lista-transparencia li::selection {
+            background-color: var(--color-acento);
+            color: var(--color-superficie);
+        }
+
+        /* Clases dinámicas con especificidad suficiente para sobrescribir filas de tabla */
+        .tabla-datos tbody tr.fila-resaltada,
+        .tabla-datos tbody tr.fila-resaltada:nth-child(even) {
+            background-color: #fef3c7;
+        }
+
+        .mensaje-vacio {
+            background-color: var(--color-fondo);
+            border: 1px dashed var(--color-borde);
+            border-radius: var(--radio);
+            padding: 16px;
+            text-align: center;
+            color: var(--color-texto-suave);
+            margin-top: 14px;
+        }
+
+        .oculto,
+        .tabla-datos tbody tr.oculto {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado principal y barra de navegación -->
+    <header id="encabezado">
+        <div class="barra-encabezado">
+            <h1>Recursos Comunitarios · Florida Norte</h1>
+            <p class="subtitulo-sitio">Administración de bienes e instalaciones compartidas, Sector 090609, Guayaquil, Ecuador</p>
+
+            <nav class="navegacion-principal" aria-label="Navegación principal">
+                <!-- Enlaces a las páginas estáticas del portal -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Comunidad:</li>
+                    <li><a class="enlace-menu" href="index.html">Inicio</a></li>
+                    <li><a class="enlace-menu" href="catalogo.html">Catálogo</a></li>
+                    <li><a class="enlace-menu activo" href="historial.html">Historial</a></li>
+                    <li><a class="enlace-menu" href="normativa.html">Normativa</a></li>
+                    <li><a class="enlace-menu" href="galeria.html">Galería</a></li>
+                </ul>
+
+                <!-- Enlaces a los módulos CRUD -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Administración:</li>
+                    <li><a class="enlace-menu" href="crud-reservas.html">Reservas</a></li>
+                    <li><a class="enlace-menu" href="crud-recursos.html">Recursos</a></li>
+                    <li><a class="enlace-menu" href="crud-mantenimiento.html">Mantenimiento</a></li>
+                    <li><a class="enlace-menu" href="crud-vecinos.html">Vecinos</a></li>
+                    <li><a class="enlace-menu" href="crud-eventos.html">Eventos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal de la página de historial -->
+    <main class="contenedor">
+        <!-- Sección de indicadores generales del trimestre -->
+        <section class="bloque-seccion">
+            <h2 id="titulo-historial">Historial de uso y transparencia vecinal</h2>
+            <p>Consulta el registro consolidado de préstamos finalizados de instalaciones, mobiliario y herramientas comunitarias en Florida Norte. Este seguimiento promueve el uso responsable y transparente de los bienes del barrio.</p>
+
+            <div class="grid-tarjetas">
+                <article class="tarjeta-metrica">
+                    <h3>Préstamos auditados</h3>
+                    <span>8</span>
+                    <p>Registros cerrados del último trimestre.</p>
+                </article>
+                <article class="tarjeta-metrica">
+                    <h3>Entregas sin novedad</h3>
+                    <span>6</span>
+                    <p>Devueltos puntualmente y en buen estado.</p>
+                </article>
+                <article class="tarjeta-metrica">
+                    <h3>Con observación menor</h3>
+                    <span>2</span>
+                    <p>Reportados a mantenimiento preventivo.</p>
+                </article>
+            </div>
+        </section>
+
+        <!-- Sección principal con tabla histórica y controles interactivos JS -->
+        <section class="bloque-seccion">
+            <h2>Registro histórico de préstamos finalizados</h2>
+
+            <!-- Controles de filtrado y visibilidad de observaciones -->
+            <div class="barra-filtros">
+                <input type="text" id="filtro-busqueda" placeholder="Buscar por recurso, vecino o manzana..." aria-label="Buscar en el historial">
+
+                <select id="filtro-tipo" aria-label="Filtrar por tipo de recurso">
+                    <option value="todos">Todos los tipos</option>
+                    <option value="instalaciones">Instalaciones</option>
+                    <option value="mobiliario">Mobiliario y equipos</option>
+                    <option value="herramientas">Herramientas</option>
+                </select>
+
+                <select id="filtro-entrega" aria-label="Filtrar por estado de devolución">
+                    <option value="todos">Todos los estados</option>
+                    <option value="conforme">Devuelto sin novedad</option>
+                    <option value="observacion">Con observación menor</option>
+                </select>
+
+                <button type="button" id="btn-toggle-todas" class="btn btn-primario">Mostrar todas las observaciones</button>
+                <button type="button" id="btn-resaltar-novedades" class="btn btn-secundario">Resaltar con observación</button>
+                <button type="button" id="btn-limpiar-historial" class="btn btn-secundario">Limpiar filtros</button>
+            </div>
+
+            <!-- Contador dinámico con estilo en línea puntual -->
+            <p class="resumen-historial" style="margin-top: 6px;">Registros visibles en el historial: <span id="contador-historial">8</span> de 8</p>
+
+            <!-- Tabla de datos tabulados con contenido histórico fijo -->
+            <div class="tabla-responsiva">
+                <table id="tabla-historial" class="tabla-datos">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Recurso utilizado</th>
+                            <th>Categoría</th>
+                            <th>Vecino responsable</th>
+                            <th>Dirección</th>
+                            <th>Estado de entrega</th>
+                            <th>Observaciones</th>
+                            <th>Reporte de novedades</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-historial">
+                        <tr data-tipo="instalaciones" data-estado="conforme">
+                            <td>2026-10-04</td>
+                            <td>Salón comunal central</td>
+                            <td>Instalaciones</td>
+                            <td>Andrea Morales Vélez</td>
+                            <td>Mz. 201 Villa 7</td>
+                            <td><span class="etiqueta-estado estado-disponible">Devuelto sin novedad</span></td>
+                            <td>
+                                <button type="button" class="btn btn-editar btn-ver-obs">Ver observación</button>
+                                <div class="texto-observacion oculto">Espacio entregado limpio, luces apagadas y llaves devueltas a las 17:00.</div>
+                            </td>
+                            <td>
+                                <a class="btn btn-secundario btn-tabla" href="crud-mantenimiento.html">Reportar daño</a>
+                            </td>
+                        </tr>
+                        <tr data-tipo="herramientas" data-estado="conforme">
+                            <td>2026-10-11</td>
+                            <td>Kit completo de jardinería</td>
+                            <td>Herramientas</td>
+                            <td>Luis Fernando Cedeño</td>
+                            <td>Mz. 114 Villa 3</td>
+                            <td><span class="etiqueta-estado estado-disponible">Devuelto sin novedad</span></td>
+                            <td>
+                                <button type="button" class="btn btn-editar btn-ver-obs">Ver observación</button>
+                                <div class="texto-observacion oculto">Podadora, pala, rastrillo y tijeras devueltos completos tras minga de parterre.</div>
+                            </td>
+                            <td>
+                                <a class="btn btn-secundario btn-tabla" href="crud-mantenimiento.html">Reportar daño</a>
+                            </td>
+                        </tr>
+                        <tr data-tipo="mobiliario" data-estado="observacion">
+                            <td>2026-10-19</td>
+                            <td>Carpa para eventos (6x3 m)</td>
+                            <td>Mobiliario y equipos</td>
+                            <td>Patricia Gómez Castro</td>
+                            <td>Mz. 308 Villa 14</td>
+                            <td><span class="etiqueta-estado estado-ocupado">Con observación menor</span></td>
+                            <td>
+                                <button type="button" class="btn btn-editar btn-ver-obs">Ver observación</button>
+                                <div class="texto-observacion oculto">Se reportó un tensor metálico flojo por viento fuerte; derivado a mantenimiento preventivo.</div>
+                            </td>
+                            <td>
+                                <a class="btn btn-primario btn-tabla" href="crud-mantenimiento.html">Ir a mantenimiento</a>
+                            </td>
+                        </tr>
+                        <tr data-tipo="instalaciones" data-estado="conforme">
+                            <td>2026-10-26</td>
+                            <td>Cancha deportiva múltiple</td>
+                            <td>Instalaciones</td>
+                            <td>Kevin Andrés Pincay</td>
+                            <td>Mz. 210 Villa 19</td>
+                            <td><span class="etiqueta-estado estado-disponible">Devuelto sin novedad</span></td>
+                            <td>
+                                <button type="button" class="btn btn-editar btn-ver-obs">Ver observación</button>
+                                <div class="texto-observacion oculto">Jornada deportiva juvenil concluida puntualmente a las 20:30 sin incidentes.</div>
+                            </td>
+                            <td>
+                                <a class="btn btn-secundario btn-tabla" href="crud-mantenimiento.html">Reportar daño</a>
+                            </td>
+                        </tr>
+                        <tr data-tipo="mobiliario" data-estado="conforme">
+                            <td>2026-11-02</td>
+                            <td>Mesas y sillas plegables</td>
+                            <td>Mobiliario y equipos</td>
+                            <td>Carmen Lucía Reyes</td>
+                            <td>Mz. 105 Villa 9</td>
+                            <td><span class="etiqueta-estado estado-disponible">Devuelto sin novedad</span></td>
+                            <td>
+                                <button type="button" class="btn btn-editar btn-ver-obs">Ver observación</button>
+                                <div class="texto-observacion oculto">Préstamo de 3 mesas y 15 sillas verificado en bodega 2 sin daños.</div>
+                            </td>
+                            <td>
+                                <a class="btn btn-secundario btn-tabla" href="crud-mantenimiento.html">Reportar daño</a>
+                            </td>
+                        </tr>
+                        <tr data-tipo="instalaciones" data-estado="conforme">
+                            <td>2026-11-09</td>
+                            <td>Área de pérgola y descanso</td>
+                            <td>Instalaciones</td>
+                            <td>Héctor Daniel Salazar</td>
+                            <td>Mz. 220 Villa 4</td>
+                            <td><span class="etiqueta-estado estado-disponible">Devuelto sin novedad</span></td>
+                            <td>
+                                <button type="button" class="btn btn-editar btn-ver-obs">Ver observación</button>
+                                <div class="texto-observacion oculto">Reunión de vecinos de la manzana 220; residuos retirados en fundas selladas.</div>
+                            </td>
+                            <td>
+                                <a class="btn btn-secundario btn-tabla" href="crud-mantenimiento.html">Reportar daño</a>
+                            </td>
+                        </tr>
+                        <tr data-tipo="mobiliario" data-estado="observacion">
+                            <td>2026-11-16</td>
+                            <td>Equipo de sonido amplificado</td>
+                            <td>Mobiliario y equipos</td>
+                            <td>Gabriela Estefanía Cruz</td>
+                            <td>Mz. 315 Villa 2</td>
+                            <td><span class="etiqueta-estado estado-ocupado">Con observación menor</span></td>
+                            <td>
+                                <button type="button" class="btn btn-editar btn-ver-obs">Ver observación</button>
+                                <div class="texto-observacion oculto">Parlante en buen estado; el segundo micrófono requirió cambio de baterías recargables.</div>
+                            </td>
+                            <td>
+                                <a class="btn btn-primario btn-tabla" href="crud-mantenimiento.html">Ir a mantenimiento</a>
+                            </td>
+                        </tr>
+                        <tr data-tipo="herramientas" data-estado="conforme">
+                            <td>2026-11-23</td>
+                            <td>Kit completo de jardinería</td>
+                            <td>Herramientas</td>
+                            <td>Miguel Ángel Quintero</td>
+                            <td>Mz. 204 Villa 16</td>
+                            <td><span class="etiqueta-estado estado-disponible">Devuelto sin novedad</span></td>
+                            <td>
+                                <button type="button" class="btn btn-editar btn-ver-obs">Ver observación</button>
+                                <div class="texto-observacion oculto">Limpieza del parque lineal de Florida Norte finalizada a las 12:00 sin novedades.</div>
+                            </td>
+                            <td>
+                                <a class="btn btn-secundario btn-tabla" href="crud-mantenimiento.html">Reportar daño</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mensaje mostrado dinámicamente si el filtro no tiene coincidencias -->
+            <p id="mensaje-vacio-historial" class="mensaje-vacio oculto" style="font-weight: bold;">No existen registros históricos que coincidan con el filtro aplicado.</p>
+        </section>
+
+        <!-- Sección de criterios de control comunitario -->
+        <section class="bloque-seccion">
+            <h2>Criterios de auditoría y control comunitario</h2>
+            <ul class="lista-transparencia">
+                <li>Cada préstamo finalizado se revisa junto con el acta de entrega firmada en la casa comunal.</li>
+                <li>Los bienes devueltos con desgaste o novedad pasan inmediatamente al módulo de mantenimiento.</li>
+                <li>Las garantías reembolsables se devuelven al vecino una vez confirmada la entrega conforme.</li>
+                <li>El resumen trimestral se comparte en las asambleas generales de Florida Norte.</li>
+            </ul>
+        </section>
+    </main>
+
+    <!-- Pie de página comunitario -->
+    <footer id="pie">
+        <div class="pie-contenido">
+            <div>
+                <p><strong>Comité Barrial Florida Norte · Sector 090609, Guayaquil</strong></p>
+                <p><strong>Correo:</strong> comite.floridanorte@gmail.com</p><p><strong>Atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+            </div>
+            <div>
+                <p>Sistema de Gestión de Recursos Comunitarios</p>
+                <p>Guayaquil, Ecuador · 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script externo de interactividad al final del body -->
+    <script src="js/historial.js"></script>
+</body>
+</html>

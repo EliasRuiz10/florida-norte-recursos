@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Módulo CRUD del padrón de vecinos habilitados del sector Florida Norte en Guayaquil, Ecuador.">
+    <meta name="keywords" content="padrón de vecinos, Florida Norte, Guayaquil, gestión comunitaria, CRUD JavaScript">
+    <meta name="author" content="Brithany Valentina Holguin Aveiga">
+    <title>Gestión de vecinos - Recursos Comunitarios Florida Norte</title>
+
+    <!-- Hoja de estilo externa global -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Hoja de estilo interna específica del módulo de vecinos -->
+    <style>
+        /* Selector combinador de hermano adyacente */
+        #titulo-crud-vecinos + p {
+            color: var(--color-texto-suave);
+            border-left: 4px solid var(--color-primario);
+            padding-left: 12px;
+        }
+
+        /* Selector combinador de hermanos generales */
+        #titulo-crud-vecinos ~ .resumen-vecinos {
+            font-size: 0.94rem;
+            margin-bottom: 14px;
+        }
+
+        /* Selector combinador de hijo directo */
+        .resumen-vecinos > span {
+            font-weight: bold;
+            color: var(--color-primario);
+        }
+
+        /* Selectores de atributo en controles de formulario */
+        .campo-form input[type="tel"],
+        .campo-form input[type="email"] {
+            border-left: 3px solid var(--color-primario);
+        }
+
+        .campo-form input[name="cedula"] {
+            border-left: 3px solid var(--color-acento);
+        }
+
+        button[type="submit"] {
+            letter-spacing: 0.3px;
+        }
+
+        /* Selector combinador de descendientes para texto de ayuda */
+        #form-vecinos .ayuda-vecino {
+            font-size: 0.82rem;
+            color: var(--color-texto-suave);
+        }
+
+        /* Pseudoelementos en título del formulario y ayudas */
+        #titulo-form-vecinos::before {
+            content: "Padrón vecinal: ";
+            color: var(--color-acento);
+        }
+
+        .ayuda-vecino::after {
+            content: ".";
+        }
+
+        /* Pseudoclases estructurales en la tabla del padrón */
+        .tabla-datos td:first-child {
+            font-weight: bold;
+            color: var(--color-primario-oscuro);
+            white-space: nowrap;
+        }
+
+        .tabla-datos td:last-child {
+            white-space: nowrap;
+        }
+
+        .fila-vacia {
+            text-align: center;
+            color: var(--color-texto-suave);
+            padding: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado principal y barra de navegación -->
+    <header id="encabezado">
+        <div class="barra-encabezado">
+            <h1>Recursos Comunitarios · Florida Norte</h1>
+            <p class="subtitulo-sitio">Administración de bienes e instalaciones compartidas, Sector 090609, Guayaquil, Ecuador</p>
+
+            <nav class="navegacion-principal" aria-label="Navegación principal">
+                <!-- Enlaces a las páginas estáticas del portal -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Comunidad:</li>
+                    <li><a class="enlace-menu" href="index.html">Inicio</a></li>
+                    <li><a class="enlace-menu" href="catalogo.html">Catálogo</a></li>
+                    <li><a class="enlace-menu" href="historial.html">Historial</a></li>
+                    <li><a class="enlace-menu" href="normativa.html">Normativa</a></li>
+                    <li><a class="enlace-menu" href="galeria.html">Galería</a></li>
+                </ul>
+
+                <!-- Enlaces a los módulos CRUD -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Administración:</li>
+                    <li><a class="enlace-menu" href="crud-reservas.html">Reservas</a></li>
+                    <li><a class="enlace-menu" href="crud-recursos.html">Recursos</a></li>
+                    <li><a class="enlace-menu" href="crud-mantenimiento.html">Mantenimiento</a></li>
+                    <li><a class="enlace-menu activo" href="crud-vecinos.html">Vecinos</a></li>
+                    <li><a class="enlace-menu" href="crud-eventos.html">Eventos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal del módulo CRUD de vecinos -->
+    <main class="contenedor">
+        <section class="bloque-seccion">
+            <h2 id="titulo-crud-vecinos">Padrón de vecinos habilitados</h2>
+            <p>Administra el registro de moradores de Florida Norte autorizados para solicitar instalaciones y herramientas del comité. Permite crear perfiles vecinales, buscar residentes, actualizar datos y gestionar su estado de habilitación.</p>
+
+            <!-- Barra de búsqueda en tiempo real y botón para abrir el formulario -->
+            <div class="barra-acciones-crud">
+                <input type="text" id="buscar-vecino" class="buscador-crud" placeholder="Buscar por cédula, nombre, manzana o estado..." aria-label="Buscar vecinos en el padrón">
+                <button type="button" id="btn-nuevo-vecino" class="btn btn-primario">Registrar vecino</button>
+            </div>
+
+            <!-- Mensaje dinámico de confirmación -->
+            <div id="mensaje-estado" class="mensaje-estado" role="status"></div>
+
+            <!-- Contenedor desplegable del formulario -->
+            <div id="contenedor-formulario" class="contenedor-formulario">
+                <h3 id="titulo-form-vecinos" style="margin-bottom: 14px;">Nuevo registro de morador</h3>
+
+                <!-- Formulario sin validación nativa HTML para validar únicamente con JavaScript -->
+                <form id="form-vecinos" novalidate>
+                    <input type="hidden" id="vecino-id">
+
+                    <div class="form-grid">
+                        <!-- Campo 1: Texto (Cédula ecuatoriana de 10 dígitos) -->
+                        <div class="campo-form">
+                            <label for="cedula">Número de cédula</label>
+                            <input type="text" id="cedula" name="cedula" placeholder="Ej. 0924567812">
+                            <span class="ayuda-vecino">Ingrese 10 dígitos numéricos sin guiones</span>
+                            <small id="error-cedula" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 2: Texto (Nombre completo) -->
+                        <div class="campo-form">
+                            <label for="nombre">Nombres y apellidos completos</label>
+                            <input type="text" id="nombre" name="nombre" placeholder="Ej. Andrea Morales Vélez">
+                            <small id="error-nombre" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 3: Texto (Manzana y Villa en Florida Norte) -->
+                        <div class="campo-form">
+                            <label for="direccion">Dirección en Florida Norte (manzana y villa)</label>
+                            <input type="text" id="direccion" name="direccion" placeholder="Ej. Mz. 201 Villa 7">
+                            <small id="error-direccion" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 4: Tel (Teléfono celular de Ecuador) -->
+                        <div class="campo-form">
+                            <label for="telefono">Teléfono celular</label>
+                            <input type="tel" id="telefono" name="telefono" placeholder="Ej. 0987654321">
+                            <span class="ayuda-vecino">Debe iniciar con 09 y tener 10 dígitos</span>
+                            <small id="error-telefono" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 5: Email (Correo electrónico) -->
+                        <div class="campo-form">
+                            <label for="correo">Correo electrónico</label>
+                            <input type="email" id="correo" name="correo" placeholder="Ej. vecino@correo.com">
+                            <small id="error-correo" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 6: Select (Tipo de residente) -->
+                        <div class="campo-form">
+                            <label for="tipo-residente">Tipo de residente</label>
+                            <select id="tipo-residente" name="tipoResidente">
+                                <option value="">Seleccione una opción</option>
+                                <option value="Propietario">Propietario</option>
+                                <option value="Arrendatario">Arrendatario</option>
+                                <option value="Delegado de manzana">Delegado de manzana</option>
+                            </select>
+                            <small id="error-tipo-residente" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 7: Radio buttons (Estado en el padrón) -->
+                        <div class="campo-form campo-completo">
+                            <span class="etiqueta-grupo">Estado en el padrón comunitario</span>
+                            <div class="grupo-opciones">
+                                <label><input type="radio" name="estado" value="Habilitado"> Habilitado</label>
+                                <label><input type="radio" name="estado" value="En revisión"> En revisión</label>
+                                <label><input type="radio" name="estado" value="Suspendido"> Suspendido</label>
+                            </div>
+                            <small id="error-estado" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 8: Checkboxes (Permisos asignados al vecino) -->
+                        <div class="campo-form campo-completo">
+                            <span class="etiqueta-grupo">Permisos habilitados (seleccione al menos uno)</span>
+                            <div class="grupo-opciones">
+                                <label><input type="checkbox" name="permisos" value="Instalaciones"> Instalaciones</label>
+                                <label><input type="checkbox" name="permisos" value="Mobiliario y equipos"> Mobiliario y equipos</label>
+                                <label><input type="checkbox" name="permisos" value="Herramientas"> Herramientas</label>
+                                <label><input type="checkbox" name="permisos" value="Voto en asambleas"> Voto en asambleas</label>
+                            </div>
+                            <small id="error-permisos" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Botones de acción del formulario -->
+                        <div class="campo-completo botones-formulario">
+                            <button type="submit" id="btn-guardar" class="btn btn-primario">Guardar vecino</button>
+                            <button type="button" id="btn-cancelar" class="btn btn-secundario">Cancelar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Contador dinámico de registros visibles -->
+            <p class="resumen-vecinos" style="margin-top: 8px;">Total de vecinos mostrados: <span id="contador-vecinos">0</span></p>
+
+            <!-- Tabla dinámica de datos tabulados -->
+            <div class="tabla-responsiva">
+                <table class="tabla-datos">
+                    <thead>
+                        <tr>
+                            <th>Cédula</th>
+                            <th>Vecino</th>
+                            <th>Dirección</th>
+                            <th>Teléfono</th>
+                            <th>Correo</th>
+                            <th>Tipo</th>
+                            <th>Estado</th>
+                            <th>Permisos</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-vecinos">
+                        <!-- Filas generadas dinámicamente mediante JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página comunitario -->
+    <footer id="pie">
+        <div class="pie-contenido">
+            <div>
+                <p><strong>Comité Barrial Florida Norte · Sector 090609, Guayaquil</strong></p>
+                <p><strong>Correo:</strong> comite.floridanorte@gmail.com</p>
+                <p><strong>Atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+            </div>
+            <div>
+                <p>Sistema de Gestión de Recursos Comunitarios</p>
+                <p>Guayaquil, Ecuador · 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Inclusión de script externo del CRUD al final del body -->
+    <script src="js/crud-vecinos.js"></script>
+</body>
+</html>

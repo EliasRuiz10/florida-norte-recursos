@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sistema de Gestión de Recursos Comunitarios del sector Florida Norte en Guayaquil, Ecuador.">
+    <meta name="keywords" content="Florida Norte, Guayaquil, recursos comunitarios, reservas barriales, gestión comunitaria">
+    <meta name="author" content="Omar Elias Ruiz Moreira">
+    <title>Inicio - Recursos Comunitarios Florida Norte</title>
+
+    <!-- Hoja de estilo externa global -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Hoja de estilo interna específica de la página de inicio -->
+    <style>
+        /* Selector combinador de hermano adyacente */
+        #titulo-bienvenida + p {
+            font-size: 1.05rem;
+            border-left: 4px solid var(--color-acento);
+            padding-left: 12px;
+            color: var(--color-primario-oscuro);
+        }
+
+        /* Selector combinador de hermanos generales */
+        #titulo-bienvenida ~ p {
+            text-align: justify;
+        }
+
+        /* Selector de pseudoelemento al seleccionar texto */
+        .introduccion p::selection {
+            background-color: var(--color-acento);
+            color: var(--color-superficie);
+        }
+
+        /* Pseudoelemento marker y pseudoclases estructurales en lista de recursos */
+        .lista-resumen li::marker {
+            color: var(--color-primario);
+            font-weight: bold;
+        }
+
+        .lista-resumen li:first-child {
+            color: var(--color-primario-oscuro);
+        }
+
+        .lista-resumen li:last-child {
+            border-bottom: 1px dashed var(--color-borde);
+            padding-bottom: 4px;
+        }
+
+        /* Selectores de atributo para enlaces externos e imágenes */
+        main a[target] {
+            font-weight: bold;
+        }
+
+        main a[target="_blank"] {
+            color: var(--color-primario);
+            text-decoration: underline;
+        }
+
+        .flex-imagen img[alt*="Florida"] {
+            border: 2px solid var(--color-primario);
+        }
+
+        .flex-imagen img[src$=".jpg"] {
+            padding: 3px;
+            background-color: var(--color-superficie);
+        }
+
+        /* Bloque de avisos ubicado a ancho completo debajo del título de sección */
+        .panel-avisos-bloque {
+            background-color: var(--color-fondo);
+            border: 1px solid var(--color-borde);
+            border-left: 4px solid var(--color-primario);
+            border-radius: var(--radio);
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .avisos-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .avisos-cabecera h3 {
+            margin-bottom: 0;
+        }
+
+        .avisos-barra-superior {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .avisos-controles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .avisos-controles .btn {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+        }
+
+        .avisos-filtros {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .btn-filtro-aviso {
+            padding: 5px 10px;
+            font-size: 0.82rem;
+            font-weight: bold;
+            border: 1px solid var(--color-borde);
+            border-radius: 4px;
+            background-color: var(--color-superficie);
+            color: var(--color-primario-oscuro);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-filtro-aviso.activo {
+            background-color: var(--color-primario);
+            color: var(--color-superficie);
+            border-color: var(--color-primario);
+        }
+
+        /* Cuadrícula responsiva para los avisos cuando están visibles */
+        #panel-avisos {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        #panel-avisos.oculto {
+            display: none;
+        }
+
+        /* Selector combinador de descendientes para avisos barriales */
+        #panel-avisos .aviso-item {
+            display: flex;
+            flex-direction: column;
+            background-color: var(--color-superficie);
+            border: 1px solid var(--color-borde);
+            border-left: 4px solid var(--color-primario);
+            border-radius: 6px;
+            padding: 12px;
+            transition: background-color 0.25s ease, border-color 0.25s ease, opacity 0.25s ease;
+        }
+
+        #panel-avisos .aviso-item.oculto {
+            display: none;
+        }
+
+        #panel-avisos .aviso-item h4::before {
+            content: "Aviso: ";
+            color: var(--color-acento);
+        }
+
+        #panel-avisos .aviso-item p {
+            flex: 1;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+
+        .btn-leido {
+            align-self: flex-start;
+            padding: 4px 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 4px;
+            border: 1px solid var(--color-borde);
+            background-color: var(--color-fondo);
+            color: var(--color-primario-oscuro);
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-leido:hover {
+            background-color: var(--color-fondo-suave);
+        }
+
+        /* Clases dinámicas con especificidad suficiente para sobrescribir el aviso base */
+        #panel-avisos .aviso-item.aviso-destacado {
+            background-color: #fef3c7;
+            border: 2px solid var(--color-acento);
+            border-left: 6px solid #b45309;
+            box-shadow: 0 2px 8px rgba(180, 83, 9, 0.2);
+        }
+
+        #panel-avisos .aviso-item.aviso-leido {
+            opacity: 0.72;
+            border-left-color: var(--color-exito);
+            background-color: #f3f7f4;
+        }
+
+        #panel-avisos .aviso-item.aviso-leido h4 {
+            text-decoration: line-through;
+            color: var(--color-texto-suave);
+        }
+
+        .oculto {
+            display: none;
+        }
+
+        @media (max-width: 900px) {
+            #panel-avisos {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado principal y barra de navegación -->
+    <header id="encabezado">
+        <div class="barra-encabezado">
+            <h1>Recursos Comunitarios · Florida Norte</h1>
+            <p class="subtitulo-sitio">Administración de bienes e instalaciones compartidas, Sector 090609, Guayaquil, Ecuador</p>
+
+            <nav class="navegacion-principal" aria-label="Navegación principal">
+                <!-- Enlaces a las páginas estáticas del portal -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Comunidad:</li>
+                    <li><a class="enlace-menu activo" href="index.html">Inicio</a></li>
+                    <li><a class="enlace-menu" href="catalogo.html">Catálogo</a></li>
+                    <li><a class="enlace-menu" href="historial.html">Historial</a></li>
+                    <li><a class="enlace-menu" href="normativa.html">Normativa</a></li>
+                    <li><a class="enlace-menu" href="galeria.html">Galería</a></li>
+                </ul>
+
+                <!-- Enlaces a los módulos CRUD -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Administración:</li>
+                    <li><a class="enlace-menu" href="crud-reservas.html">Reservas</a></li>
+                    <li><a class="enlace-menu" href="crud-recursos.html">Recursos</a></li>
+                    <li><a class="enlace-menu" href="crud-mantenimiento.html">Mantenimiento</a></li>
+                    <li><a class="enlace-menu" href="crud-vecinos.html">Vecinos</a></li>
+                    <li><a class="enlace-menu" href="crud-eventos.html">Eventos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal de la página de inicio -->
+    <main class="contenedor">
+        <!-- Sección de bienvenida e imagen del sector -->
+        <section class="bloque-seccion">
+            <div class="flex-fila">
+                <div class="flex-texto introduccion">
+                    <h2 id="titulo-bienvenida">Gestión ordenada de los bienes de nuestra comunidad</h2>
+                    <p>El portal del Comité Barrial Florida Norte permite a los moradores consultar la disponibilidad de instalaciones y equipos compartidos, coordinar reservas sin cruces de horarios y dar seguimiento transparente al uso de cada recurso.</p>
+                    <p>Esta herramienta organiza los espacios de nuestra ciudadela en el norte de Guayaquil, promoviendo la <strong>corresponsabilidad vecinal</strong> y el cuidado de los bienes comunes en cada manzana y villa.</p>
+                    <!-- Estilo en línea aplicado a los botones de acceso rápido -->
+                    <p style="margin-top: 14px;">
+                        <a class="btn btn-primario" href="catalogo.html">Consultar catálogo</a>
+                        <a class="btn btn-secundario" href="crud-reservas.html" style="margin-left: 8px;">Registrar una reserva</a>
+                    </p>
+                </div>
+                <div class="flex-imagen">
+                    <img src="images/comunidad-florida.jpg" alt="Vista general de las áreas comunitarias del sector Florida Norte en Guayaquil">
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección interactiva con pestañas dinámicas en JavaScript -->
+        <section class="bloque-seccion">
+            <h2>Información rápida para moradores</h2>
+            <p>Selecciona una pestaña para revisar cómo funciona el préstamo de espacios y herramientas en Florida Norte:</p>
+
+            <div class="pestanas-botones">
+                <button type="button" class="btn-pestana activa" data-tab="comunidad">Nuestra comunidad</button>
+                <button type="button" class="btn-pestana" data-tab="pasos">Cómo reservar</button>
+                <button type="button" class="btn-pestana" data-tab="contacto">Horarios y enlaces</button>
+            </div>
+
+            <!-- Panel actualizado dinámicamente por js/inicio.js -->
+            <div id="contenido-pestana" class="panel-pestana">
+                <h3 id="titulo-pestana">Comité Barrial Florida Norte (090609)</h3>
+                <p id="texto-pestana">Agrupamos a los vecinos de Florida Norte, en el norte de Guayaquil, para administrar de forma equitativa el salón comunal, la cancha deportiva, el área de pérgola y los equipos para eventos y mingas barriales.</p>
+                <p id="detalle-pestana" style="margin-bottom: 0; color: #4b5563;">Atención en la casa comunal: Lunes a sábado de 08:00 a 18:00.</p>
+            </div>
+        </section>
+
+        <!-- Sección de avisos del comité (ocultos por defecto) y resumen de bienes -->
+        <section class="bloque-seccion">
+            <h2>Recursos administrados y avisos barriales</h2>
+
+            <!-- Bloque interactivo de avisos ubicado justo debajo del título -->
+            <aside class="panel-avisos-bloque">
+                <div class="avisos-cabecera">
+                    <h3>Avisos del comité</h3>
+                    <span id="contador-avisos" class="etiqueta-estado estado-ocupado">3 sin leer</span>
+                </div>
+                <p style="margin-bottom: 10px;">Revisa, filtra o marca como leídos los comunicados vigentes en Florida Norte.</p>
+
+                <div class="avisos-barra-superior">
+                    <div class="avisos-controles">
+                        <button type="button" id="btn-toggle-avisos" class="btn btn-primario">Mostrar avisos</button>
+                        <button type="button" id="btn-resaltar-aviso" class="btn btn-secundario">Resaltar urgentes</button>
+                    </div>
+
+                    <div class="avisos-filtros">
+                        <button type="button" class="btn-filtro-aviso activo" data-filtro="todos">Todos</button>
+                        <button type="button" class="btn-filtro-aviso" data-filtro="urgente">Urgentes</button>
+                        <button type="button" class="btn-filtro-aviso" data-filtro="informativo">Informativos</button>
+                    </div>
+                </div>
+
+                <!-- Oculto por defecto al cargar la página -->
+                <div id="panel-avisos" class="oculto">
+                    <article class="aviso-item" data-prioridad="urgente">
+                        <h4>Minga comunitaria de áreas verdes</h4>
+                        <p>Sábado a las 08:30 en el parque central. El kit de jardinería estará reservado para la jornada matutina.</p>
+                        <button type="button" class="btn-leido">Marcar como leído</button>
+                    </article>
+                    <article class="aviso-item" data-prioridad="informativo">
+                        <h4>Actualización de reservas</h4>
+                        <p>Recuerda indicar tu Manzana y Villa al solicitar el salón comunal o las carpas para eventos.</p>
+                        <button type="button" class="btn-leido">Marcar como leído</button>
+                    </article>
+                    <article class="aviso-item" data-prioridad="urgente">
+                        <h4>Mantenimiento de carpa comunitaria</h4>
+                        <p>La carpa 6x3 m se encuentra en revisión técnica de tensores hasta el próximo lunes.</p>
+                        <button type="button" class="btn-leido">Marcar como leído</button>
+                    </article>
+                </div>
+            </aside>
+
+            <!-- Información general distribuida sin espacios vacíos -->
+            <div class="grid-dos-columnas">
+                <div>
+                    <h3>¿Qué puedes gestionar aquí?</h3>
+                    <ul class="lista-resumen">
+                        <li><strong>Instalaciones comunitarias:</strong> Salón comunal, cancha deportiva múltiple y área de pérgola para reuniones familiares o vecinales.</li>
+                        <li><strong>Mobiliario y equipos:</strong> Carpas para eventos, mesas, sillas plegables y equipo de sonido amplificado.</li>
+                        <li><strong>Herramientas de mantenimiento:</strong> Kit completo de jardinería para limpieza de parques y mingas del sector.</li>
+                        <li><strong>Transparencia vecinal:</strong> Historial de uso, padrón de vecinos habilitados y seguimiento de reportes de mantenimiento.</li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3>Pasos básicos para el préstamo</h3>
+                    <ol>
+                        <li>Revisar la disponibilidad actual en el catálogo comunitario.</li>
+                        <li>Registrar la solicitud en el módulo de reservas con tu Manzana y Villa.</li>
+                        <li>Retirar y devolver el bien en buen estado dentro del horario acordado.</li>
+                    </ol>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de ubicación en Guayaquil con mapa interactivo y enlaces oficiales -->
+        <section class="bloque-seccion">
+            <h2>Ubicación: Florida Norte, Guayaquil</h2>
+            <div class="grid-dos-columnas">
+                <div>
+                    <p>Nuestro comité opera en el sector <strong>Florida Norte (código postal 090609)</strong>, ciudad de Guayaquil, provincia del Guayas.</p>
+                    <p><strong>Correo de contacto:</strong> comite.floridanorte@gmail.com</p>
+                    <p><strong>Horario de atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+
+                    <h3 style="margin-top: 14px;">Enlaces de interés en Guayaquil</h3>
+                    <ul>
+                        <li>
+                            <a href="https://www.google.com/maps/place/Florida+Nte.,+090609+Guayaquil/@-2.1309555,-79.9380984,15z" target="_blank" rel="noopener noreferrer">Abrir ubicación de Florida Norte en Google Maps</a>
+                        </li>
+                        <li>
+                            <a href="https://guayaquil.gob.ec/" target="_blank" rel="noopener noreferrer">Portal oficial del Municipio de Guayaquil</a>
+                        </li>
+                        <li>
+                            <a href="https://www.ecu911.gob.ec/" target="_blank" rel="noopener noreferrer">Servicio Integrado de Seguridad ECU 911</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Mapa de Google Maps incrustado e interactivo -->
+                <div class="mapa-contenedor">
+                    <iframe
+                        title="Mapa de ubicación del sector Florida Norte en Guayaquil"
+                        src="https://maps.google.com/maps?q=Florida+Norte,+Guayaquil,+Ecuador&amp;t=&amp;z=15&amp;ie=UTF8&amp;iwloc=&amp;output=embed"
+                        style="border: 0;"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página comunitario -->
+    <footer id="pie">
+        <div class="pie-contenido">
+            <div>
+                <p><strong>Comité Barrial Florida Norte · Sector 090609, Guayaquil</strong></p>
+                <p><strong>Correo:</strong> comite.floridanorte@gmail.com</p>
+                <p><strong>Atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+            </div>
+            <div>
+                <p>Sistema de Gestión de Recursos Comunitarios</p>
+                <p>Guayaquil, Ecuador · 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Inclusión de script externo al final del body -->
+    <script src="js/inicio.js"></script>
+</body>
+</html>

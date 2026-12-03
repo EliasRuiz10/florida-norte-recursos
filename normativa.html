@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Reglamento comunitario, normas de convivencia y preguntas frecuentes sobre el uso de recursos en Florida Norte, Guayaquil.">
+    <meta name="keywords" content="normativa comunitaria, reglamento barrial, Florida Norte, Guayaquil, preguntas frecuentes">
+    <meta name="author" content="Brithany Valentina Holguin Aveiga">
+    <title>Normativa y preguntas frecuentes - Recursos Comunitarios Florida Norte</title>
+
+    <!-- Hoja de estilo externa global -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Hoja de estilo interna específica de la página de normativa -->
+    <style>
+        /* Selector combinador de hermano adyacente */
+        #titulo-normativa + p {
+            border-left: 4px solid var(--color-acento);
+            padding-left: 12px;
+            color: var(--color-texto-suave);
+        }
+
+        /* Selector combinador de hermanos generales */
+        #titulo-normativa ~ .resumen-normativa {
+            font-size: 0.94rem;
+            margin-bottom: 14px;
+        }
+
+        /* Selector combinador de hijo directo */
+        .resumen-normativa > span {
+            font-weight: bold;
+            color: var(--color-primario);
+        }
+
+        .acordeon-lista {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .acordeon-item {
+            border: 1px solid var(--color-borde);
+            border-radius: 6px;
+            background-color: var(--color-superficie);
+            overflow: hidden;
+        }
+
+        /* Selectores de atributo para diferenciar artículos y preguntas */
+        .acordeon-item[data-tipo="reglamento"] {
+            border-left: 4px solid var(--color-primario);
+        }
+
+        .acordeon-item[data-tipo="faq"] {
+            border-left: 4px solid var(--color-acento);
+        }
+
+        .acordeon-item h3 {
+            margin: 0;
+        }
+
+        .acordeon-boton {
+            width: 100%;
+            text-align: left;
+            padding: 12px 16px;
+            background-color: var(--color-fondo);
+            color: var(--color-primario-oscuro);
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Pseudoclases de estado en botones del acordeón */
+        .acordeon-boton:hover {
+            background-color: var(--color-fondo-suave);
+        }
+
+        .acordeon-boton:focus {
+            outline: 2px solid var(--color-primario);
+            outline-offset: -2px;
+        }
+
+        /* Selectores de atributo y pseudoelementos para indicador desplegable */
+        .acordeon-boton[aria-expanded="false"]::after {
+            content: "+";
+            font-size: 1.2rem;
+            color: var(--color-primario);
+        }
+
+        .acordeon-boton[aria-expanded="true"] {
+            background-color: var(--color-primario);
+            color: var(--color-superficie);
+        }
+
+        .acordeon-boton[aria-expanded="true"]::after {
+            content: "−";
+            font-size: 1.2rem;
+            color: var(--color-acento);
+        }
+
+        /* Selector combinador de hijo directo y descendientes para el contenido desplegable */
+        .acordeon-item > .acordeon-contenido {
+            padding: 14px 16px;
+            border-top: 1px solid var(--color-borde);
+            background-color: var(--color-superficie);
+        }
+
+        .acordeon-contenido p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Pseudoclases estructurales en la lista de sanciones y buenas prácticas */
+        .lista-sanciones {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .lista-sanciones li {
+            padding: 8px 12px;
+            border-radius: 5px;
+            margin-bottom: 6px;
+        }
+
+        .lista-sanciones li:first-child {
+            border-top: 2px solid var(--color-primario);
+        }
+
+        .lista-sanciones li:last-child {
+            border-bottom: 2px solid var(--color-primario);
+        }
+
+        .lista-sanciones li:nth-child(odd) {
+            background-color: var(--color-fondo);
+        }
+
+        .lista-sanciones li:nth-child(even) {
+            background-color: var(--color-fondo-suave);
+        }
+
+        /* Pseudoelementos en textos informativos y enlaces externos */
+        .nota-legal p::selection {
+            background-color: var(--color-acento);
+            color: var(--color-superficie);
+        }
+
+        .lista-enlaces {
+            margin-bottom: 0;
+        }
+
+        .lista-enlaces li::marker {
+            color: var(--color-primario);
+        }
+
+        main a[target="_blank"] {
+            color: var(--color-primario);
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        .mensaje-vacio {
+            background-color: var(--color-fondo);
+            border: 1px dashed var(--color-borde);
+            border-radius: var(--radio);
+            padding: 16px;
+            text-align: center;
+            color: var(--color-texto-suave);
+            margin-top: 12px;
+        }
+
+        .oculto {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado principal y barra de navegación -->
+    <header id="encabezado">
+        <div class="barra-encabezado">
+            <h1>Recursos Comunitarios · Florida Norte</h1>
+            <p class="subtitulo-sitio">Administración de bienes e instalaciones compartidas, Sector 090609, Guayaquil, Ecuador</p>
+
+            <nav class="navegacion-principal" aria-label="Navegación principal">
+                <!-- Enlaces a las páginas estáticas del portal -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Comunidad:</li>
+                    <li><a class="enlace-menu" href="index.html">Inicio</a></li>
+                    <li><a class="enlace-menu" href="catalogo.html">Catálogo</a></li>
+                    <li><a class="enlace-menu" href="historial.html">Historial</a></li>
+                    <li><a class="enlace-menu activo" href="normativa.html">Normativa</a></li>
+                    <li><a class="enlace-menu" href="galeria.html">Galería</a></li>
+                </ul>
+
+                <!-- Enlaces a los módulos CRUD -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Administración:</li>
+                    <li><a class="enlace-menu" href="crud-reservas.html">Reservas</a></li>
+                    <li><a class="enlace-menu" href="crud-recursos.html">Recursos</a></li>
+                    <li><a class="enlace-menu" href="crud-mantenimiento.html">Mantenimiento</a></li>
+                    <li><a class="enlace-menu" href="crud-vecinos.html">Vecinos</a></li>
+                    <li><a class="enlace-menu" href="crud-eventos.html">Eventos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal de normativa y preguntas frecuentes -->
+    <main class="contenedor">
+        <!-- Sección interactiva de acordeón de reglamento y preguntas frecuentes -->
+        <section class="bloque-seccion">
+            <h2 id="titulo-normativa">Reglamento barrial y preguntas frecuentes</h2>
+            <p>Estas disposiciones regulan la convivencia, la solicitud de reservas y el cuidado de las instalaciones y herramientas compartidas por las familias de Florida Norte en Guayaquil.</p>
+
+            <!-- Barra de búsqueda y controles de despliegue -->
+            <div class="barra-filtros">
+                <input type="text" id="buscar-norma" placeholder="Buscar artículo o pregunta..." aria-label="Buscar en la normativa">
+
+                <select id="filtro-tipo-norma" aria-label="Filtrar por tipo de información">
+                    <option value="todos">Reglamento y preguntas</option>
+                    <option value="reglamento">Solo reglamento interno</option>
+                    <option value="faq">Solo preguntas frecuentes</option>
+                </select>
+
+                <button type="button" id="btn-expandir-todo" class="btn btn-primario">Expandir todo</button>
+                <button type="button" id="btn-contraer-todo" class="btn btn-secundario">Contraer todo</button>
+                <button type="button" id="btn-limpiar-normativa" class="btn btn-secundario">Limpiar filtros</button>
+            </div>
+
+            <!-- Contador dinámico con estilo en línea puntual -->
+            <p class="resumen-normativa" style="margin-top: 4px;">Elementos mostrados: <span id="contador-normas">8</span> de 8</p>
+
+            <!-- Acordeón interactivo controlado con JavaScript -->
+            <div id="lista-acordeon" class="acordeon-lista">
+                <!-- Artículo 1 -->
+                <article class="acordeon-item" data-tipo="reglamento">
+                    <h3>
+                        <button type="button" class="acordeon-boton" aria-expanded="true">Artículo 1: Vecinos habilitados para reservar</button>
+                    </h3>
+                    <div class="acordeon-contenido">
+                        <p>Todo morador mayor de edad registrado en el padrón de Florida Norte y al día con sus compromisos vecinales puede solicitar instalaciones o herramientas comunitarias indicando su Manzana y Villa.</p>
+                    </div>
+                </article>
+
+                <!-- Artículo 2 -->
+                <article class="acordeon-item" data-tipo="reglamento">
+                    <h3>
+                        <button type="button" class="acordeon-boton" aria-expanded="false">Artículo 2: Horarios de uso y control de ruido</button>
+                    </h3>
+                    <div class="acordeon-contenido oculto">
+                        <p>El salón comunal, la cancha deportiva y el equipo de sonido pueden utilizarse hasta las 21:00 en cumplimiento de la convivencia barrial y las ordenanzas municipales vigentes en Guayaquil.</p>
+                    </div>
+                </article>
+
+                <!-- Artículo 3 -->
+                <article class="acordeon-item" data-tipo="reglamento">
+                    <h3>
+                        <button type="button" class="acordeon-boton" aria-expanded="false">Artículo 3: Garantía reembolsable y entrega bajo acta</button>
+                    </h3>
+                    <div class="acordeon-contenido oculto">
+                        <p>Los bienes que requieran garantía (entre $5 y $20 USD según el catálogo) se entregan mediante acta firmada. El monto se devuelve íntegramente al verificar que el recurso regresa completo y sin daños.</p>
+                    </div>
+                </article>
+
+                <!-- Artículo 4 -->
+                <article class="acordeon-item" data-tipo="reglamento">
+                    <h3>
+                        <button type="button" class="acordeon-boton" aria-expanded="false">Artículo 4: Limpieza y cuidado de bienes compartidos</button>
+                    </h3>
+                    <div class="acordeon-contenido oculto">
+                        <p>Al concluir cada jornada, el responsable debe dejar las áreas barridas, los residuos embolsados y las herramientas limpias. Cualquier desperfecto detectado debe notificarse inmediatamente en el módulo de mantenimiento.</p>
+                    </div>
+                </article>
+
+                <!-- Pregunta frecuente 1 -->
+                <article class="acordeon-item" data-tipo="faq">
+                    <h3>
+                        <button type="button" class="acordeon-boton" aria-expanded="false">Pregunta frecuente: ¿Con cuánta anticipación debo reservar el salón comunal?</button>
+                    </h3>
+                    <div class="acordeon-contenido oculto">
+                        <p>Se recomienda registrar la solicitud con al menos 5 días de anticipación en el módulo de reservas para evitar cruces con asambleas barriales o eventos previamente agendados.</p>
+                    </div>
+                </article>
+
+                <!-- Pregunta frecuente 2 -->
+                <article class="acordeon-item" data-tipo="faq">
+                    <h3>
+                        <button type="button" class="acordeon-boton" aria-expanded="false">Pregunta frecuente: ¿Qué debo presentar al retirar herramientas o carpas?</button>
+                    </h3>
+                    <div class="acordeon-contenido oculto">
+                        <p>Debes acercarte a la casa comunal de lunes a sábado de 08:00 a 18:00 presentando tu cédula de identidad ecuatoriana y el código de tu reserva aprobada.</p>
+                    </div>
+                </article>
+
+                <!-- Pregunta frecuente 3 -->
+                <article class="acordeon-item" data-tipo="faq">
+                    <h3>
+                        <button type="button" class="acordeon-boton" aria-expanded="false">Pregunta frecuente: ¿Qué ocurre si necesito cancelar una reserva?</button>
+                    </h3>
+                    <div class="acordeon-contenido oculto">
+                        <p>Puedes eliminar o actualizar tu reserva desde el módulo correspondiente con al menos 24 horas de anticipación para liberar el horario a favor de otras familias del sector.</p>
+                    </div>
+                </article>
+
+                <!-- Pregunta frecuente 4 -->
+                <article class="acordeon-item" data-tipo="faq">
+                    <h3>
+                        <button type="button" class="acordeon-boton" aria-expanded="false">Pregunta frecuente: ¿Cómo me registro en el padrón de vecinos habilitados?</button>
+                    </h3>
+                    <div class="acordeon-contenido oculto">
+                        <p>Puedes gestionar tu registro directamente en el módulo de vecinos con tu cédula, Manzana, Villa y teléfono de contacto para validación del Comité Barrial Florida Norte.</p>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Mensaje dinámico cuando la búsqueda no encuentra resultados -->
+            <p id="mensaje-vacio-normativa" class="mensaje-vacio oculto" style="font-weight: bold;">No se encontraron artículos ni preguntas que coincidan con tu búsqueda.</p>
+        </section>
+
+        <!-- Sección de medidas ante incumplimiento y canales oficiales de Guayaquil -->
+        <section class="bloque-seccion">
+            <h2>Medidas de convivencia y canales oficiales</h2>
+            <div class="flex-fila">
+                <div class="flex-texto">
+                    <h3>Escala de medidas por incumplimiento</h3>
+                    <ul class="lista-sanciones">
+                        <li><strong>Retraso leve en devolución:</strong> Recordatorio escrito registrado en el historial de uso comunitario.</li>
+                        <li><strong>Entrega sin limpieza:</strong> Retención parcial de la garantía para cubrir el aseo del espacio.</li>
+                        <li><strong>Daño por mal uso:</strong> Reposición o reparación del bien afectado en coordinación con la directiva.</li>
+                        <li><strong>Incumplimiento reiterado:</strong> Suspensión temporal de préstamos por 30 días en el padrón vecinal.</li>
+                    </ul>
+                </div>
+
+                <aside class="panel-lateral nota-legal">
+                    <h3>Apoyo ciudadano en Guayaquil</h3>
+                    <p>El reglamento barrial complementa las ordenanzas de convivencia ciudadana y seguridad del cantón Guayaquil.</p>
+                    <ul class="lista-enlaces">
+                        <li>
+                            <a href="https://guayaquil.gob.ec/" target="_blank" rel="noopener noreferrer">Municipio de Guayaquil</a>
+                        </li>
+                        <li>
+                            <a href="https://www.ecu911.gob.ec/" target="_blank" rel="noopener noreferrer">Emergencias ECU 911</a>
+                        </li>
+                    </ul>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página comunitario -->
+    <footer id="pie">
+        <div class="pie-contenido">
+            <div>
+                <p><strong>Comité Barrial Florida Norte · Sector 090609, Guayaquil</strong></p>
+                <p><strong>Correo:</strong> comite.floridanorte@gmail.com</p><p><strong>Atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+            </div>
+            <div>
+                <p>Sistema de Gestión de Recursos Comunitarios</p>
+                <p>Guayaquil, Ecuador · 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script externo de interactividad al final del body -->
+    <script src="js/normativa.js"></script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Catálogo de instalaciones, mobiliario y herramientas comunitarias disponibles en Florida Norte, Guayaquil.">
+    <meta name="keywords" content="catálogo comunitario, Florida Norte, Guayaquil, salón comunal, cancha deportiva, préstamos barriales">
+    <meta name="author" content="Katherinne Esther Argandoña Santos">
+    <title>Catálogo de recursos - Recursos Comunitarios Florida Norte</title>
+
+    <!-- Hoja de estilo externa global -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Hoja de estilo interna específica del catálogo -->
+    <style>
+        /* Selector combinador de hermano adyacente */
+        #titulo-catalogo + p {
+            border-left: 4px solid var(--color-acento);
+            padding-left: 12px;
+            color: var(--color-texto-suave);
+        }
+
+        /* Selector combinador de hijo directo */
+        .catalogo-resumen > span {
+            font-weight: bold;
+            color: var(--color-primario);
+        }
+
+        /* Transición suave para el cambio de contornos en cada ficha */
+        .tarjeta {
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        /* Selectores de atributo para colorear los contornos según disponibilidad */
+        .tarjeta[data-estado="disponible"] {
+            --color-borde-superior: var(--color-exito);
+            border-color: #b7dfbf;
+            border-top-color: var(--color-borde-superior);
+        }
+
+        .tarjeta[data-estado="ocupado"] {
+            --color-borde-superior: var(--color-alerta);
+            border-color: #f5d08a;
+            border-top-color: var(--color-borde-superior);
+        }
+
+        .tarjeta[data-estado="mantenimiento"] {
+            --color-borde-superior: var(--color-error);
+            border-color: #f5b7b1;
+            border-top-color: var(--color-borde-superior);
+        }
+
+        /* Contorno ligeramente azul al pasar el mouse sobre la ficha */
+        .tarjeta[data-estado]:hover {
+            border-color: #6ea8dc;
+            border-top-color: var(--color-primario);
+            box-shadow: 0 0 10px rgba(29, 78, 137, 0.28);
+        }
+
+        .tarjeta img[alt*="Florida"] {
+            border: 1px solid var(--color-borde);
+        }
+
+        .tarjeta img[src$=".jpg"] {
+            background-color: var(--color-fondo);
+        }
+
+        .tarjeta a[href^="crud"] {
+            text-align: center;
+        }
+
+        /* Pseudoclases de enfoque en filtros */
+        .barra-filtros input:focus,
+        .barra-filtros select:focus {
+            outline: 2px solid var(--color-primario);
+            border-color: var(--color-primario);
+        }
+
+        .acciones-tarjeta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .acciones-tarjeta .btn {
+            flex: 1 1 120px;
+            text-align: center;
+            padding: 7px 10px;
+            font-size: 0.88rem;
+        }
+
+        .catalogo-resumen {
+            margin-bottom: 12px;
+            font-size: 0.94rem;
+        }
+
+        .mensaje-sin-resultados {
+            background-color: var(--color-fondo);
+            border: 1px dashed var(--color-borde);
+            border-radius: var(--radio);
+            padding: 20px;
+            text-align: center;
+            color: var(--color-texto-suave);
+            margin-top: 16px;
+        }
+
+        /* Estilos de la ventana emergente (modal) de condiciones */
+        .modal-fondo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(19, 52, 92, 0.6);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 1000;
+        }
+
+        .modal-caja {
+            background-color: var(--color-superficie);
+            border: 1px solid var(--color-borde);
+            border-top: 5px solid var(--color-primario);
+            border-radius: var(--radio);
+            max-width: 480px;
+            width: 100%;
+            padding: 22px;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+        }
+
+        .modal-cabecera {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid var(--color-fondo-suave);
+            padding-bottom: 10px;
+        }
+
+        .modal-cabecera h3 {
+            margin-bottom: 0;
+        }
+
+        .modal-cerrar-x {
+            background-color: transparent;
+            border: none;
+            font-size: 1.4rem;
+            line-height: 1;
+            color: var(--color-texto-suave);
+            cursor: pointer;
+            padding: 2px 6px;
+        }
+
+        .modal-cerrar-x:hover {
+            color: var(--color-error);
+        }
+
+        .modal-lista-condiciones {
+            background-color: var(--color-fondo);
+            border: 1px solid var(--color-borde);
+            border-radius: 6px;
+            padding: 12px 14px;
+            margin: 14px 0 18px;
+        }
+
+        /* Combinador de descendientes y pseudoelementos dentro del modal */
+        .modal-lista-condiciones p {
+            margin-bottom: 6px;
+            font-size: 0.93rem;
+        }
+
+        .modal-lista-condiciones p::before {
+            content: "• ";
+            color: var(--color-primario);
+            font-weight: bold;
+        }
+
+        .modal-lista-condiciones p:last-child {
+            margin-bottom: 0;
+        }
+
+        .modal-acciones {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .oculto {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado principal y barra de navegación -->
+    <header id="encabezado">
+        <div class="barra-encabezado">
+            <h1>Recursos Comunitarios · Florida Norte</h1>
+            <p class="subtitulo-sitio">Administración de bienes e instalaciones compartidas, Sector 090609, Guayaquil, Ecuador</p>
+
+            <nav class="navegacion-principal" aria-label="Navegación principal">
+                <!-- Enlaces a las páginas estáticas del portal -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Comunidad:</li>
+                    <li><a class="enlace-menu" href="index.html">Inicio</a></li>
+                    <li><a class="enlace-menu activo" href="catalogo.html">Catálogo</a></li>
+                    <li><a class="enlace-menu" href="historial.html">Historial</a></li>
+                    <li><a class="enlace-menu" href="normativa.html">Normativa</a></li>
+                    <li><a class="enlace-menu" href="galeria.html">Galería</a></li>
+                </ul>
+
+                <!-- Enlaces a los módulos CRUD -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Administración:</li>
+                    <li><a class="enlace-menu" href="crud-reservas.html">Reservas</a></li>
+                    <li><a class="enlace-menu" href="crud-recursos.html">Recursos</a></li>
+                    <li><a class="enlace-menu" href="crud-mantenimiento.html">Mantenimiento</a></li>
+                    <li><a class="enlace-menu" href="crud-vecinos.html">Vecinos</a></li>
+                    <li><a class="enlace-menu" href="crud-eventos.html">Eventos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal del catálogo -->
+    <main class="contenedor">
+        <section class="bloque-seccion">
+            <h2 id="titulo-catalogo">Catálogo de recursos compartidos</h2>
+            <p>Consulta las instalaciones, mobiliario y herramientas administradas por el Comité Barrial Florida Norte. Utiliza los filtros para verificar disponibilidad antes de registrar tu reserva.</p>
+
+            <!-- Barra interactiva de búsqueda y filtros controlada con JavaScript -->
+            <div class="barra-filtros">
+                <input type="text" id="filtro-texto" placeholder="Buscar por nombre o descripción..." aria-label="Buscar recurso por texto">
+
+                <select id="filtro-categoria" aria-label="Filtrar por categoría">
+                    <option value="todas">Todas las categorías</option>
+                    <option value="instalaciones">Instalaciones</option>
+                    <option value="mobiliario">Mobiliario y equipos</option>
+                    <option value="herramientas">Herramientas</option>
+                </select>
+
+                <select id="filtro-estado" aria-label="Filtrar por disponibilidad">
+                    <option value="todos">Todos los estados</option>
+                    <option value="disponible">Disponible</option>
+                    <option value="ocupado">Ocupado</option>
+                    <option value="mantenimiento">En mantenimiento</option>
+                </select>
+
+                <button type="button" id="btn-limpiar-filtros" class="btn btn-secundario">Limpiar filtros</button>
+            </div>
+
+            <!-- Contador dinámico de tarjetas visibles -->
+            <p class="catalogo-resumen" style="margin-top: 6px;">Mostrando <span id="contador-catalogo">7</span> de 7 recursos comunitarios.</p>
+
+            <!-- Cuadrícula responsiva de recursos (CSS Grid) -->
+            <div id="grid-catalogo" class="grid-tarjetas">
+                <!-- Recurso 1: Salón comunal -->
+                <article class="tarjeta" data-categoria="instalaciones" data-estado="disponible">
+                    <h3>Salón comunal central</h3>
+                    <img src="images/salon-comunal.jpg" alt="Salón comunal central del sector Florida Norte en Guayaquil">
+                    <span class="etiqueta-estado estado-disponible">Disponible</span>
+                    <p>Espacio cerrado con ventilación, iluminación y baños habilitados para asambleas barriales, capacitaciones y reuniones familiares.</p>
+                    <button type="button" class="btn btn-secundario btn-detalle">Ver condiciones</button>
+                    <div class="detalle-recurso oculto">
+                        <p>Capacidad máxima: 80 personas.</p>
+                        <p>Horario permitido: 08:00 a 21:00.</p>
+                        <p>Garantía reembolsable: $20 USD.</p>
+                    </div>
+                    <div class="acciones-tarjeta">
+                        <a class="btn btn-primario" href="crud-reservas.html">Solicitar reserva</a>
+                    </div>
+                </article>
+
+                <!-- Recurso 2: Cancha deportiva múltiple -->
+                <article class="tarjeta" data-categoria="instalaciones" data-estado="ocupado">
+                    <h3>Cancha deportiva múltiple</h3>
+                    <img src="images/cancha-deportiva.jpg" alt="Cancha deportiva múltiple de Florida Norte para indor y básquet">
+                    <span class="etiqueta-estado estado-ocupado">Ocupado</span>
+                    <p>Cancha comunitaria con arcos de indor, tableros de básquet e iluminación nocturna para encuentros deportivos vecinales.</p>
+                    <button type="button" class="btn btn-secundario btn-detalle">Ver condiciones</button>
+                    <div class="detalle-recurso oculto">
+                        <p>Turno máximo por grupo: 2 horas.</p>
+                        <p>Horario permitido: 07:00 a 21:00.</p>
+                        <p>Garantía reembolsable: Sin costo.</p>
+                    </div>
+                    <div class="acciones-tarjeta">
+                        <a class="btn btn-primario" href="crud-reservas.html">Solicitar reserva</a>
+                    </div>
+                </article>
+
+                <!-- Recurso 3: Área de pérgola -->
+                <article class="tarjeta" data-categoria="instalaciones" data-estado="disponible">
+                    <h3>Área de pérgola y descanso</h3>
+                    <img src="images/area-pergola.jpg" alt="Área de pérgola comunitaria en el parque de Florida Norte">
+                    <span class="etiqueta-estado estado-disponible">Disponible</span>
+                    <p>Zona techada al aire libre ubicada junto al parque central, ideal para encuentros vecinales diurnos y actividades recreativas.</p>
+                    <button type="button" class="btn btn-secundario btn-detalle">Ver condiciones</button>
+                    <div class="detalle-recurso oculto">
+                        <p>Capacidad máxima: 35 personas.</p>
+                        <p>Horario permitido: 08:00 a 19:00.</p>
+                        <p>Garantía reembolsable: $10 USD.</p>
+                    </div>
+                    <div class="acciones-tarjeta">
+                        <a class="btn btn-primario" href="crud-reservas.html">Solicitar reserva</a>
+                    </div>
+                </article>
+
+                <!-- Recurso 4: Kit de jardinería -->
+                <article class="tarjeta" data-categoria="herramientas" data-estado="disponible">
+                    <h3>Kit completo de jardinería</h3>
+                    <img src="images/kit-jardineria.jpg" alt="Kit de herramientas de jardinería comunitaria de Florida Norte">
+                    <span class="etiqueta-estado estado-disponible">Disponible</span>
+                    <p>Incluye podadora de césped, tijeras de poda, rastrillo, pala y guantes para el mantenimiento de parterres y mingas.</p>
+                    <button type="button" class="btn btn-secundario btn-detalle">Ver condiciones</button>
+                    <div class="detalle-recurso oculto">
+                        <p>Préstamo máximo: 1 jornada diaria.</p>
+                        <p>Retiro en casa comunal con cédula.</p>
+                        <p>Devolver herramientas limpias y completas.</p>
+                    </div>
+                    <div class="acciones-tarjeta">
+                        <a class="btn btn-primario" href="crud-reservas.html">Solicitar reserva</a>
+                    </div>
+                </article>
+
+                <!-- Recurso 5: Mesas y sillas plegables -->
+                <article class="tarjeta" data-categoria="mobiliario" data-estado="disponible">
+                    <h3>Mesas y sillas plegables</h3>
+                    <img src="images/mesas-sillas.jpg" alt="Juego de mesas y sillas plegables del Comité Florida Norte">
+                    <span class="etiqueta-estado estado-disponible">Disponible</span>
+                    <p>Lote comunitario de 6 mesas rectangulares y 30 sillas plásticas reforzadas para eventos familiares o sesiones de manzana.</p>
+                    <button type="button" class="btn btn-secundario btn-detalle">Ver condiciones</button>
+                    <div class="detalle-recurso oculto">
+                        <p>Límite por vivienda: hasta 3 mesas y 15 sillas.</p>
+                        <p>Entrega bajo inventario firmado.</p>
+                        <p>Garantía reembolsable: $15 USD.</p>
+                    </div>
+                    <div class="acciones-tarjeta">
+                        <a class="btn btn-primario" href="crud-reservas.html">Solicitar reserva</a>
+                    </div>
+                </article>
+
+                <!-- Recurso 6: Carpa para eventos -->
+                <article class="tarjeta" data-categoria="mobiliario" data-estado="mantenimiento">
+                    <h3>Carpa para eventos (6x3 m)</h3>
+                    <img src="images/carpa-eventos.jpg" alt="Carpa blanca plegable para eventos en Florida Norte">
+                    <span class="etiqueta-estado estado-mantenimiento">En mantenimiento</span>
+                    <p>Estructura metálica con lona impermeable de protección solar, pensada para ferias comunitarias y actividades al aire libre.</p>
+                    <button type="button" class="btn btn-secundario btn-detalle">Ver condiciones</button>
+                    <div class="detalle-recurso oculto">
+                        <p>Estado actual: revisión de tensores metálicos.</p>
+                        <p>Requiere al menos 2 personas para traslado.</p>
+                        <p>Garantía reembolsable: $20 USD.</p>
+                    </div>
+                    <div class="acciones-tarjeta">
+                        <a class="btn btn-primario" href="crud-reservas.html">Solicitar reserva</a>
+                    </div>
+                </article>
+
+                <!-- Recurso 7: Equipo de sonido -->
+                <article class="tarjeta" data-categoria="mobiliario" data-estado="disponible">
+                    <h3>Equipo de sonido amplificado</h3>
+                    <img src="images/equipo-sonido.jpg" alt="Parlante amplificado con micrófono del Comité Florida Norte">
+                    <span class="etiqueta-estado estado-disponible">Disponible</span>
+                    <p>Parlante portátil recargable con trípode, conexión Bluetooth y dos micrófonos inalámbricos para asambleas y agasajos.</p>
+                    <button type="button" class="btn btn-secundario btn-detalle">Ver condiciones</button>
+                    <div class="detalle-recurso oculto">
+                        <p>Uso permitido hasta las 21:00 (ordenanza de ruido).</p>
+                        <p>Incluye cable de carga y estuche.</p>
+                        <p>Garantía reembolsable: $15 USD.</p>
+                    </div>
+                    <div class="acciones-tarjeta">
+                        <a class="btn btn-primario" href="crud-reservas.html">Solicitar reserva</a>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Mensaje dinámico si los filtros no encuentran coincidencias -->
+            <p id="mensaje-sin-resultados" class="mensaje-sin-resultados oculto" style="font-weight: bold;">No se encontraron recursos que coincidan con los filtros seleccionados.</p>
+        </section>
+    </main>
+
+    <!-- Ventana emergente (modal) para mostrar condiciones sin alterar la altura de la cuadrícula -->
+    <div id="modal-condiciones" class="modal-fondo oculto" role="dialog" aria-modal="true" aria-labelledby="modal-titulo">
+        <div class="modal-caja">
+            <div class="modal-cabecera">
+                <h3 id="modal-titulo">Condiciones de uso</h3>
+                <button type="button" id="btn-cerrar-x" class="modal-cerrar-x" aria-label="Cerrar ventana">&times;</button>
+            </div>
+
+            <span id="modal-estado" class="etiqueta-estado estado-disponible">Disponible</span>
+
+            <div id="modal-cuerpo" class="modal-lista-condiciones">
+                <!-- Condiciones cargadas dinámicamente por JavaScript -->
+            </div>
+
+            <div class="modal-acciones">
+                <a class="btn btn-primario" href="crud-reservas.html">Solicitar reserva</a>
+                <button type="button" id="btn-cerrar-modal" class="btn btn-secundario">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pie de página comunitario -->
+    <footer id="pie">
+        <div class="pie-contenido">
+            <div>
+                <p><strong>Comité Barrial Florida Norte · Sector 090609, Guayaquil</strong></p>
+                <p><strong>Correo:</strong> comite.floridanorte@gmail.com</p><p><strong>Atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+            </div>
+            <div>
+                <p>Sistema de Gestión de Recursos Comunitarios</p>
+                <p>Guayaquil, Ecuador · 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script externo de interactividad al final del body -->
+    <script src="js/catalogo.js"></script>
+</body>
+</html>

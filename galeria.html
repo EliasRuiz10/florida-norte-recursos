@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Galería fotográfica de instalaciones, áreas recreativas y equipos comunitarios del sector Florida Norte en Guayaquil.">
+    <meta name="keywords" content="galería comunitaria, Florida Norte, Guayaquil, instalaciones barriales, espacios compartidos">
+    <meta name="author" content="Alexander Jeanpaul Jaen Figueroa">
+    <title>Galería comunitaria - Recursos Comunitarios Florida Norte</title>
+
+    <!-- Hoja de estilo externa global -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Hoja de estilo interna específica de la galería -->
+    <style>
+        /* Selector combinador de hermano adyacente */
+        #titulo-galeria + p {
+            border-left: 4px solid var(--color-acento);
+            padding-left: 12px;
+            color: var(--color-texto-suave);
+        }
+
+        /* Selector combinador de hermanos generales */
+        #titulo-galeria ~ .visor-principal {
+            margin-top: 16px;
+        }
+
+        /* Contenedor del visor interactivo principal */
+        .visor-principal {
+            background-color: var(--color-fondo);
+            border: 1px solid var(--color-borde);
+            border-radius: var(--radio);
+            padding: 18px;
+        }
+
+        .visor-marco {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        /* Selector de atributo para la imagen principal */
+        .visor-marco img[src$=".jpg"] {
+            width: 100%;
+            max-width: 720px;
+            height: 360px;
+            object-fit: cover;
+            border-radius: var(--radio);
+            border: 2px solid var(--color-primario);
+            background-color: var(--color-superficie);
+        }
+
+        /* Clase dinámica aplicada por JavaScript para ampliar el visor */
+        .visor-marco img.imagen-ampliada {
+            max-width: 960px;
+            height: 460px;
+            border-color: var(--color-acento);
+        }
+
+        /* Selector combinador de hijo directo */
+        .visor-info > h3 {
+            margin-bottom: 6px;
+            text-align: center;
+        }
+
+        .visor-info {
+            max-width: 760px;
+            text-align: center;
+        }
+
+        .visor-meta {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .contador-visor {
+            font-size: 0.9rem;
+            font-weight: bold;
+            color: var(--color-primario-oscuro);
+        }
+
+        .controles-visor {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        /* Cuadrícula de miniaturas con CSS Grid */
+        .grid-miniaturas {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+            margin-top: 14px;
+        }
+
+        .miniatura-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 8px;
+            background-color: var(--color-superficie);
+            border: 2px solid var(--color-borde);
+            border-radius: var(--radio);
+            cursor: pointer;
+            font-family: inherit;
+            text-align: center;
+        }
+
+        /* Pseudoclases de estado en miniaturas */
+        .miniatura-btn:hover {
+            border-color: var(--color-primario);
+            background-color: var(--color-fondo-suave);
+        }
+
+        .miniatura-btn:focus {
+            outline: 2px solid var(--color-primario);
+        }
+
+        .miniatura-btn.activa {
+            border-color: var(--color-acento);
+            background-color: #fef3c7;
+        }
+
+        /* Selector combinador de descendientes para imágenes y títulos de miniaturas */
+        #contenedor-miniaturas .miniatura-btn img {
+            width: 100%;
+            height: 105px;
+            object-fit: cover;
+            border-radius: 5px;
+        }
+
+        #contenedor-miniaturas .miniatura-btn span {
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: var(--color-primario-oscuro);
+        }
+
+        /* Selectores de atributo para diferenciar categorías en las miniaturas */
+        .miniatura-btn[data-categoria="instalaciones"] span::before {
+            content: "Espacio: ";
+            color: var(--color-primario);
+        }
+
+        .miniatura-btn[data-categoria="mobiliario"] span::before {
+            content: "Equipo: ";
+            color: var(--color-acento);
+        }
+
+        .miniatura-btn[data-categoria="herramientas"] span::before {
+            content: "Herramienta: ";
+            color: var(--color-exito);
+        }
+
+        /* Pseudoelemento en nota informativa de la galería */
+        .nota-galeria p::selection {
+            background-color: var(--color-acento);
+            color: var(--color-superficie);
+        }
+
+        .oculto {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            .grid-miniaturas {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .visor-marco img[src$=".jpg"] {
+                height: 230px;
+            }
+
+            .visor-marco img.imagen-ampliada {
+                height: 280px;
+            }
+
+            .grid-miniaturas {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado principal y barra de navegación -->
+    <header id="encabezado">
+        <div class="barra-encabezado">
+            <h1>Recursos Comunitarios · Florida Norte</h1>
+            <p class="subtitulo-sitio">Administración de bienes e instalaciones compartidas, Sector 090609, Guayaquil, Ecuador</p>
+
+            <nav class="navegacion-principal" aria-label="Navegación principal">
+                <!-- Enlaces a las páginas estáticas del portal -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Comunidad:</li>
+                    <li><a class="enlace-menu" href="index.html">Inicio</a></li>
+                    <li><a class="enlace-menu" href="catalogo.html">Catálogo</a></li>
+                    <li><a class="enlace-menu" href="historial.html">Historial</a></li>
+                    <li><a class="enlace-menu" href="normativa.html">Normativa</a></li>
+                    <li><a class="enlace-menu activo" href="galeria.html">Galería</a></li>
+                </ul>
+
+                <!-- Enlaces a los módulos CRUD -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Administración:</li>
+                    <li><a class="enlace-menu" href="crud-reservas.html">Reservas</a></li>
+                    <li><a class="enlace-menu" href="crud-recursos.html">Recursos</a></li>
+                    <li><a class="enlace-menu" href="crud-mantenimiento.html">Mantenimiento</a></li>
+                    <li><a class="enlace-menu" href="crud-vecinos.html">Vecinos</a></li>
+                    <li><a class="enlace-menu" href="crud-eventos.html">Eventos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal de la galería -->
+    <main class="contenedor">
+        <!-- Sección del carrusel y visor fotográfico interactivo -->
+        <section class="bloque-seccion">
+            <h2 id="titulo-galeria">Galería de espacios y recursos de Florida Norte</h2>
+            <p>Explora las instalaciones, mobiliario y herramientas que administra el comité barrial. Usa los botones de navegación o selecciona cualquier miniatura para ver el detalle de cada recurso.</p>
+
+            <!-- Visor principal controlado con JavaScript -->
+            <div class="visor-principal">
+                <div class="visor-marco">
+                    <img id="imagen-principal" src="images/comunidad-florida.jpg" alt="Vista general de las áreas comunitarias del sector Florida Norte en Guayaquil">
+
+                    <div class="visor-info">
+                        <div class="visor-meta">
+                            <span id="categoria-principal" class="etiqueta-estado estado-disponible">Comunidad</span>
+                            <span id="contador-visor" class="contador-visor">Imagen 1 de 8</span>
+                        </div>
+                        <h3 id="titulo-imagen">Áreas comunitarias de Florida Norte</h3>
+                        <p id="descripcion-imagen" style="margin-bottom: 0;">Vista general de los espacios verdes y zonas de encuentro vecinal ubicadas en el sector 090609, al norte de Guayaquil.</p>
+                    </div>
+
+                    <div class="controles-visor">
+                        <button type="button" id="btn-anterior" class="btn btn-secundario">Anterior</button>
+                        <button type="button" id="btn-siguiente" class="btn btn-primario">Siguiente</button>
+                        <button type="button" id="btn-ampliar" class="btn btn-secundario">Ampliar vista</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de miniaturas seleccionables con filtro por categoría -->
+        <section class="bloque-seccion">
+            <h2>Seleccionar fotografía por categoría</h2>
+
+            <div class="barra-filtros">
+                <label for="filtro-galeria"><strong>Filtrar miniaturas:</strong></label>
+                <select id="filtro-galeria">
+                    <option value="todas">Todas las fotografías (8)</option>
+                    <option value="comunidad">Sector y comunidad</option>
+                    <option value="instalaciones">Instalaciones</option>
+                    <option value="mobiliario">Mobiliario y equipos</option>
+                    <option value="herramientas">Herramientas</option>
+                </select>
+            </div>
+
+            <div id="contenedor-miniaturas" class="grid-miniaturas">
+                <button type="button" class="miniatura-btn activa" data-indice="0" data-categoria="comunidad">
+                    <img src="images/comunidad-florida.jpg" alt="Miniatura de áreas comunitarias de Florida Norte">
+                    <span>Florida Norte</span>
+                </button>
+
+                <button type="button" class="miniatura-btn" data-indice="1" data-categoria="instalaciones">
+                    <img src="images/salon-comunal.jpg" alt="Miniatura del salón comunal central">
+                    <span>Salón comunal</span>
+                </button>
+
+                <button type="button" class="miniatura-btn" data-indice="2" data-categoria="instalaciones">
+                    <img src="images/cancha-deportiva.jpg" alt="Miniatura de la cancha deportiva múltiple">
+                    <span>Cancha múltiple</span>
+                </button>
+
+                <button type="button" class="miniatura-btn" data-indice="3" data-categoria="instalaciones">
+                    <img src="images/area-pergola.jpg" alt="Miniatura del área de pérgola y descanso">
+                    <span>Área de pérgola</span>
+                </button>
+
+                <button type="button" class="miniatura-btn" data-indice="4" data-categoria="herramientas">
+                    <img src="images/kit-jardineria.jpg" alt="Miniatura del kit completo de jardinería">
+                    <span>Kit de jardinería</span>
+                </button>
+
+                <button type="button" class="miniatura-btn" data-indice="5" data-categoria="mobiliario">
+                    <img src="images/mesas-sillas.jpg" alt="Miniatura de mesas y sillas plegables">
+                    <span>Mesas y sillas</span>
+                </button>
+
+                <button type="button" class="miniatura-btn" data-indice="6" data-categoria="mobiliario">
+                    <img src="images/carpa-eventos.jpg" alt="Miniatura de carpa para eventos">
+                    <span>Carpa para eventos</span>
+                </button>
+
+                <button type="button" class="miniatura-btn" data-indice="7" data-categoria="mobiliario">
+                    <img src="images/equipo-sonido.jpg" alt="Miniatura de equipo de sonido amplificado">
+                    <span>Equipo de sonido</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- Sección informativa complementaria -->
+        <section class="bloque-seccion nota-galeria">
+            <h2>Uso responsable de los espacios registrados</h2>
+            <p>Las fotografías de esta galería muestran el estado de referencia en el que el Comité Barrial Florida Norte entrega cada instalación y equipo. Si deseas organizar una actividad comunitaria o minga, revisa la agenda disponible en el módulo de eventos.</p>
+            <p style="margin-bottom: 0;">
+                <a class="btn btn-primario" href="crud-eventos.html">Ir a gestión de eventos</a>
+            </p>
+        </section>
+    </main>
+
+    <!-- Pie de página comunitario -->
+    <footer id="pie">
+        <div class="pie-contenido">
+            <div>
+                <p><strong>Comité Barrial Florida Norte · Sector 090609, Guayaquil</strong></p>
+                <p><strong>Correo:</strong> comite.floridanorte@gmail.com</p><p><strong>Atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+            </div>
+            <div>
+                <p>Sistema de Gestión de Recursos Comunitarios</p>
+                <p>Guayaquil, Ecuador · 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script externo de interactividad al final del body -->
+    <script src="js/galeria.js"></script>
+</body>
+</html>

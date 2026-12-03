@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Módulo CRUD para la gestión de eventos comunitarios y mingas barriales en Florida Norte, Guayaquil.">
+    <meta name="keywords" content="eventos comunitarios, mingas barriales, Florida Norte, Guayaquil, CRUD JavaScript">
+    <meta name="author" content="Alexander Jeanpaul Jaen Figueroa">
+    <title>Gestión de eventos - Recursos Comunitarios Florida Norte</title>
+
+    <!-- Hoja de estilo externa global -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Hoja de estilo interna específica del módulo de eventos -->
+    <style>
+        /* Selector combinador de hermano adyacente */
+        #titulo-crud-eventos + p {
+            color: var(--color-texto-suave);
+            border-left: 4px solid var(--color-acento);
+            padding-left: 12px;
+        }
+
+        /* Selector combinador de hermanos generales */
+        #titulo-crud-eventos ~ .resumen-eventos {
+            font-size: 0.94rem;
+            margin-bottom: 14px;
+        }
+
+        /* Selector combinador de hijo directo */
+        .resumen-eventos > span {
+            font-weight: bold;
+            color: var(--color-primario);
+        }
+
+        /* Selectores de atributo en controles del formulario */
+        .campo-form input[type="date"],
+        .campo-form input[type="number"] {
+            border-left: 3px solid var(--color-primario);
+        }
+
+        .campo-form select[name="espacio"] {
+            border-left: 3px solid var(--color-acento);
+        }
+
+        button[type="submit"] {
+            letter-spacing: 0.3px;
+        }
+
+        /* Selector combinador de descendientes para texto de ayuda */
+        #form-eventos .nota-evento {
+            font-size: 0.82rem;
+            color: var(--color-texto-suave);
+        }
+
+        /* Pseudoelementos en título del formulario y ayudas */
+        #titulo-form-eventos::before {
+            content: "Agenda comunitaria: ";
+            color: var(--color-acento);
+        }
+
+        .nota-evento::after {
+            content: ".";
+        }
+
+        /* Pseudoclases estructurales en la tabla de eventos */
+        .tabla-datos td:first-child {
+            font-weight: bold;
+            color: var(--color-primario-oscuro);
+            white-space: nowrap;
+        }
+
+        .tabla-datos td:last-child {
+            white-space: nowrap;
+        }
+
+        .fila-vacia {
+            text-align: center;
+            color: var(--color-texto-suave);
+            padding: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Encabezado principal y barra de navegación -->
+    <header id="encabezado">
+        <div class="barra-encabezado">
+            <h1>Recursos Comunitarios · Florida Norte</h1>
+            <p class="subtitulo-sitio">Administración de bienes e instalaciones compartidas, Sector 090609, Guayaquil, Ecuador</p>
+
+            <nav class="navegacion-principal" aria-label="Navegación principal">
+                <!-- Enlaces a las páginas estáticas del portal -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Comunidad:</li>
+                    <li><a class="enlace-menu" href="index.html">Inicio</a></li>
+                    <li><a class="enlace-menu" href="catalogo.html">Catálogo</a></li>
+                    <li><a class="enlace-menu" href="historial.html">Historial</a></li>
+                    <li><a class="enlace-menu" href="normativa.html">Normativa</a></li>
+                    <li><a class="enlace-menu" href="galeria.html">Galería</a></li>
+                </ul>
+
+                <!-- Enlaces a los módulos CRUD -->
+                <ul class="grupo-menu">
+                    <li class="etiqueta-menu">Administración:</li>
+                    <li><a class="enlace-menu" href="crud-reservas.html">Reservas</a></li>
+                    <li><a class="enlace-menu" href="crud-recursos.html">Recursos</a></li>
+                    <li><a class="enlace-menu" href="crud-mantenimiento.html">Mantenimiento</a></li>
+                    <li><a class="enlace-menu" href="crud-vecinos.html">Vecinos</a></li>
+                    <li><a class="enlace-menu activo" href="crud-eventos.html">Eventos</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Contenido principal del módulo CRUD de eventos -->
+    <main class="contenedor">
+        <section class="bloque-seccion">
+            <h2 id="titulo-crud-eventos">Gestión de eventos y mingas barriales</h2>
+            <p>Organiza la agenda de actividades comunitarias, asambleas y jornadas de limpieza en Florida Norte. Permite crear nuevos eventos, consultar fechas, actualizar detalles logísticos o cancelar convocatorias.</p>
+
+            <!-- Barra de búsqueda en tiempo real y botón de nuevo evento -->
+            <div class="barra-acciones-crud">
+                <input type="text" id="buscar-evento" class="buscador-crud" placeholder="Buscar por código, título, espacio, modalidad o fecha..." aria-label="Buscar eventos comunitarios">
+                <button type="button" id="btn-nuevo-evento" class="btn btn-primario">Nuevo evento</button>
+            </div>
+
+            <!-- Mensaje dinámico de confirmación -->
+            <div id="mensaje-estado" class="mensaje-estado" role="status"></div>
+
+            <!-- Contenedor desplegable del formulario -->
+            <div id="contenedor-formulario" class="contenedor-formulario">
+                <h3 id="titulo-form-eventos" style="margin-bottom: 14px;">Registrar evento o minga</h3>
+
+                <!-- Formulario sin validación nativa HTML para validar únicamente con JavaScript -->
+                <form id="form-eventos" novalidate>
+                    <input type="hidden" id="evento-id">
+
+                    <div class="form-grid">
+                        <!-- Campo 1: Texto (Título del evento) -->
+                        <div class="campo-form">
+                            <label for="titulo">Título del evento o minga</label>
+                            <input type="text" id="titulo" name="titulo" placeholder="Ej. Minga de limpieza del parque central">
+                            <small id="error-titulo" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 2: Texto (Organizador o comité responsable) -->
+                        <div class="campo-form">
+                            <label for="organizador">Organizador responsable</label>
+                            <input type="text" id="organizador" name="organizador" placeholder="Ej. Comité de áreas verdes">
+                            <small id="error-organizador" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 3: Select (Espacio donde se realizará) -->
+                        <div class="campo-form">
+                            <label for="espacio">Espacio comunitario</label>
+                            <select id="espacio" name="espacio">
+                                <option value="">Seleccione un espacio</option>
+                                <option value="Salón Comunal Central">Salón comunal central</option>
+                                <option value="Cancha Deportiva Múltiple">Cancha deportiva múltiple</option>
+                                <option value="Área de Pérgola y Descanso">Área de pérgola y descanso</option>
+                                <option value="Parque Central de Florida Norte">Parque central de Florida Norte</option>
+                            </select>
+                            <small id="error-espacio" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 4: Date (Fecha programada) -->
+                        <div class="campo-form">
+                            <label for="fecha-evento">Fecha programada</label>
+                            <input type="date" id="fecha-evento" name="fechaEvento">
+                            <small id="error-fecha-evento" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 5: Number (Aforo o asistentes esperados) -->
+                        <div class="campo-form">
+                            <label for="cupo">Aforo estimado (vecinos)</label>
+                            <input type="number" id="cupo" name="cupo" placeholder="Entre 10 y 250 asistentes">
+                            <span class="nota-evento">Indique el número aproximado de participantes esperados</span>
+                            <small id="error-cupo" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 6: Radio buttons (Modalidad del evento) -->
+                        <div class="campo-form">
+                            <span class="etiqueta-grupo">Modalidad de la actividad</span>
+                            <div class="grupo-opciones">
+                                <label><input type="radio" name="modalidad" value="Minga barrial"> Minga barrial</label>
+                                <label><input type="radio" name="modalidad" value="Asamblea vecinal"> Asamblea vecinal</label>
+                                <label><input type="radio" name="modalidad" value="Evento cultural o deportivo"> Cultural / deportivo</label>
+                            </div>
+                            <small id="error-modalidad" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 7: Checkboxes (Recursos comunitarios requeridos) -->
+                        <div class="campo-form campo-completo">
+                            <span class="etiqueta-grupo">Recursos comunitarios a utilizar (seleccione al menos uno)</span>
+                            <div class="grupo-opciones">
+                                <label><input type="checkbox" name="recursos" value="Carpa para eventos"> Carpa para eventos</label>
+                                <label><input type="checkbox" name="recursos" value="Mesas y sillas"> Mesas y sillas</label>
+                                <label><input type="checkbox" name="recursos" value="Equipo de sonido"> Equipo de sonido</label>
+                                <label><input type="checkbox" name="recursos" value="Kit de jardinería"> Kit de jardinería</label>
+                            </div>
+                            <small id="error-recursos" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Campo 8: Textarea (Descripción y agenda breve) -->
+                        <div class="campo-form campo-completo">
+                            <label for="descripcion">Descripción y agenda del evento</label>
+                            <textarea id="descripcion" name="descripcion" rows="3" placeholder="Indique horario de inicio, objetivo de la jornada y recomendaciones para los vecinos"></textarea>
+                            <small id="error-descripcion" class="mensaje-error"></small>
+                        </div>
+
+                        <!-- Botones de acción del formulario -->
+                        <div class="campo-completo botones-formulario">
+                            <button type="submit" id="btn-guardar" class="btn btn-primario">Guardar evento</button>
+                            <button type="button" id="btn-cancelar" class="btn btn-secundario">Cancelar</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Contador dinámico de eventos visibles -->
+            <p class="resumen-eventos" style="margin-top: 8px;">Total de eventos mostrados: <span id="contador-eventos">0</span></p>
+
+            <!-- Tabla dinámica de datos tabulados -->
+            <div class="tabla-responsiva">
+                <table class="tabla-datos">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Título</th>
+                            <th>Organizador</th>
+                            <th>Espacio</th>
+                            <th>Fecha</th>
+                            <th>Modalidad</th>
+                            <th>Aforo</th>
+                            <th>Recursos</th>
+                            <th>Descripción</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpo-tabla-eventos">
+                        <!-- Filas generadas dinámicamente mediante JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- Pie de página comunitario -->
+    <footer id="pie">
+        <div class="pie-contenido">
+            <div>
+                <p><strong>Comité Barrial Florida Norte · Sector 090609, Guayaquil</strong></p>
+                <p><strong>Correo:</strong> comite.floridanorte@gmail.com</p>
+                <p><strong>Atención:</strong> Lunes a sábado de 08:00 a 18:00</p>
+            </div>
+            <div>
+                <p>Sistema de Gestión de Recursos Comunitarios</p>
+                <p>Guayaquil, Ecuador · 2026</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Inclusión de script externo del CRUD al final del body -->
+    <script src="js/crud-eventos.js"></script>
+</body>
+</html>
